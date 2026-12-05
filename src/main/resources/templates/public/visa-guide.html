@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:lang="${currentLang}"
+      th:dir="${isRtl} ? 'rtl' : 'ltr'">
+<head th:replace="~{fragments/head :: head(#{nav.visaGuide})}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+    <section class="cj-hero py-4">
+        <div class="container">
+            <h1 class="h2 fw-bold text-white mb-1" th:text="#{nav.visaGuide}">Visa &amp; Travel Guide</h1>
+            <p class="text-white-50 mb-0 cj-prose">Practical steps for e-Medical Visas, companion visas, and accessible arrivals in India.</p>
+        </div>
+    </section>
+
+    <section class="py-5">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="cj-card p-4 h-100">
+                        <h2 class="h5 fw-bold mb-3">1. India e-Medical &amp; Attendant Visa</h2>
+                        <ul class="cj-prose small d-grid gap-2 mb-0">
+                            <li>Request an official hospital Visa Invitation Letter after submitting your treatment inquiry.</li>
+                            <li>Apply online on the official Government of India e-Visa portal for a Medical Visa (MED) and up to two Medical Attendant Visas (MED-X) for companions.</li>
+                            <li>Carry printed copies of your passport, visa approval, and hospital invitation letter on arrival.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="cj-card p-4 h-100">
+                        <h2 class="h5 fw-bold mb-3">2. Airport Pickup &amp; Recovery Logistics</h2>
+                        <ul class="cj-prose small d-grid gap-2 mb-0">
+                            <li>Wheelchair-friendly airport transfer vehicles can be requested directly on the quote form.</li>
+                            <li>Choose serviced apartments with kitchens or nearby partner hotels within 1–2 km of your hospital.</li>
+                            <li>All hospital billing is settled in INR; indicative currency conversions are shown for planning only.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/cookie-notice :: cookieNotice}"></div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

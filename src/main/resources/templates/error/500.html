@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:lang="${currentLang != null ? currentLang : 'en'}"
+      th:dir="${isRtl != null and isRtl} ? 'rtl' : 'ltr'">
+<head th:replace="~{fragments/head :: head('Unexpected Error')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="flex-grow-1 d-flex align-items-center py-5">
+    <div class="container">
+        <div class="cj-card p-5 text-center mx-auto" style="max-width: 520px;">
+            <p class="fw-bold text-danger mb-1">500</p>
+            <h1 class="h3 fw-bold">Something went wrong</h1>
+            <p class="mt-2 mb-4 cj-prose mx-auto">Please try again or return to the CareJourney India home page.</p>
+            <a class="btn btn-primary" th:href="@{/}">Return Home</a>
+        </div>
+    </div>
+</main>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

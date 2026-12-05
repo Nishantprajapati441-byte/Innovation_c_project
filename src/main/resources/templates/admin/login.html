@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" dir="ltr">
+<head th:replace="~{fragments/head :: head('Admin Login')}"></head>
+<body class="d-flex align-items-center justify-content-center min-vh-100 bg-light">
+
+<main class="container" style="max-width: 440px;">
+    <div class="cj-card p-4 p-md-5 shadow-sm">
+        <div class="text-center mb-4">
+            <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-primary text-white mb-2" style="width: 44px; height: 44px;">
+                <i class="bi bi-shield-lock-fill fs-5" aria-hidden="true"></i>
+            </span>
+            <h1 class="h4 fw-bold mb-1">CareJourney Admin</h1>
+            <p class="small text-muted mb-0">Authorized coordinator sign-in</p>
+        </div>
+
+        <div th:if="${param.locked}" class="alert cj-alert-error small p-3 mb-3" role="alert">
+            Account temporarily locked for 15 minutes after 5 failed login attempts.
+        </div>
+        <div th:if="${param.error}" class="alert cj-alert-error small p-3 mb-3" role="alert">
+            Invalid email or password. Please check your credentials.
+        </div>
+        <div th:if="${param.logout}" class="alert cj-alert-success small p-3 mb-3" role="status">
+            You have been signed out securely.
+        </div>
+
+        <form th:action="@{/admin/login}" method="post" class="d-grid gap-3">
+            <div>
+                <label for="admin-email" class="form-label small fw-semibold">Email address</label>
+                <input id="admin-email" name="email" type="email" class="form-control" required autofocus>
+            </div>
+            <div>
+                <label for="admin-password" class="form-label small fw-semibold">Password</label>
+                <input id="admin-password" name="password" type="password" class="form-control" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2">Sign in to Admin</button>
+        </form>
+    </div>
+</main>
+
+</body>
+</html>

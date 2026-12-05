@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80" role="img" aria-label="Cardiac and Vascular Care">
+  <rect width="120" height="80" rx="14" fill="#E0F2FE"/>
+  <path d="M60 64 C60 64 26 44 26 26 C26 17 34 12 42 12 C50 12 56 17 60 23 C64 17 70 12 78 12 C86 12 94 17 94 26 C94 44 60 64 60 64 Z" fill="#FFFFFF" stroke="#172554" stroke-width="3"/>
+  <path d="M34 36 H48 L54 25 L62 45 L68 32 L73 36 H86" fill="none" stroke="#2563EB" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

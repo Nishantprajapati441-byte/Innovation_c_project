@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${currentLang}" th:dir="${isRtl} ? 'rtl' : 'ltr'">
+<head th:replace="~{fragments/head :: head(#{countries.pageTitle})}"></head>
+<body class="d-flex min-vh-100">
+
+<div th:replace="~{fragments/admin-sidebar :: sidebar('countries')}"></div>
+
+<main class="flex-grow-1 cj-admin-main p-4 p-lg-5">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1" th:text="#{countries.pageTitle}">Supported Countries</h1>
+            <p class="small text-muted mb-0" th:text="#{countries.subtitle}">
+                Enable or disable countries shown in the quote dropdown and reassign their default CareJourney region.
+            </p>
+        </div>
+    </div>
+
+    <div th:if="${countrySuccess}" class="alert cj-alert-success p-3 mb-4" role="status" th:text="${countrySuccess}">Updated</div>
+
+    <div class="cj-card p-3 mb-4">
+        <form th:action="@{/admin/countries}" method="get" class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label for="c-q" class="form-label small fw-semibold" th:text="#{tours.searchLabel}">Search</label>
+                <input id="c-q" name="q" type="text" class="form-control form-control-sm" placeholder="Code or country name..." th:value="${q}">
+            </div>
+            <div class="col-md-4">
+                <label for="c-reg" class="form-label small fw-semibold">Region</label>
+                <select id="c-reg" name="region" class="form-select form-select-sm">
+                    <option value="">All Regions</option>
+                    <option th:each="r : ${regions}" th:value="${r.code}" th:text="${#messages.msg('region.' + r.code)}" th:selected="${r.code == region}">Region</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-1">
+                <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Filter</button>
+                <a th:href="@{/admin/countries}" class="btn btn-outline-navy btn-sm">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="cj-card p-3">
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead>
+                <tr>
+                    <th th:text="#{countries.colCode}">Code</th>
+                    <th th:text="#{countries.colName}">Country Name</th>
+                    <th th:text="#{countries.colRegion}">Region</th>
+                    <th th:text="#{countries.colEnabled}">Enabled</th>
+                    <th th:text="#{tours.colActions}">Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${countries}">
+                    <td class="fw-bold small" th:text="${c.code}">NP</td>
+                    <td class="small fw-semibold" th:text="${c.name}">Nepal</td>
+                    <td colspan="3">
+                        <form th:action="@{/admin/countries/{code}/update(code=${c.code})}" method="post" class="row g-2 align-items-center">
+                            <input type="hidden" name="q" th:value="${q}">
+                            <input type="hidden" name="filterRegion" th:value="${region}">
+                            <div class="col-md-5">
+                                <select name="region" class="form-select form-select-sm">
+                                    <option th:each="r : ${regions}"
+                                            th:value="${r}"
+                                            th:text="${#messages.msg('region.' + r.code)}"
+                                            th:selected="${r == c.region}">Region</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="enabled" value="true" th:checked="${c.enabled}">
+                                    <label class="form-check-label small" th:text="${c.enabled ? 'Enabled' : 'Disabled'}">Enabled</label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                            </div>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${currentLang}" th:dir="${isRtl} ? 'rtl' : 'ltr'">
+<head th:replace="~{fragments/head :: head(#{patients.pageTitle})}"></head>
+<body class="d-flex flex-column flex-lg-row min-vh-100">
+
+<div th:replace="~{fragments/admin-sidebar :: sidebar('patients')}"></div>
+
+<main class="flex-grow-1 cj-admin-main p-4 p-lg-5">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1" th:text="#{patients.pageTitle}">Patient Requests</h1>
+            <p class="small text-muted mb-0" th:text="#{patients.subtitle}">
+                Search, filter, edit, delete, download private medical reports, and export CSV.
+            </p>
+        </div>
+        <a class="btn btn-outline-navy btn-sm"
+           th:href="@{/admin/patients/export.csv(q=${q}, status=${status}, region=${region}, country=${country}, treatmentId=${treatmentId})}">
+            <i class="bi bi-download me-1" aria-hidden="true"></i>Export CSV
+        </a>
+    </div>
+
+    <div th:if="${patientSuccess}" class="alert cj-alert-success p-3 mb-4" role="status" th:text="${patientSuccess}">Success</div>
+    <div th:if="${patientWarning}" class="alert alert-warning p-3 mb-4" role="alert" th:text="${patientWarning}">Warning</div>
+    <div th:if="${patientError}" class="alert cj-alert-error p-3 mb-4" role="alert" th:text="${patientError}">Error</div>
+
+    <!-- Search & Filters -->
+    <div class="cj-card p-3 mb-4">
+        <form th:action="@{/admin/patients}" method="get" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label for="p-q" class="form-label small fw-semibold">Search</label>
+                <input id="p-q" name="q" type="text" class="form-control form-control-sm" placeholder="Name, contact, country" th:value="${q}">
+            </div>
+            <div class="col-md-2">
+                <label for="p-status" class="form-label small fw-semibold">Status</label>
+                <select id="p-status" name="status" class="form-select form-select-sm">
+                    <option value="">All Statuses</option>
+                    <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.name()}" th:selected="${s.name() == status}">NEW</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="p-region" class="form-label small fw-semibold">Region</label>
+                <select id="p-region" name="region" class="form-select form-select-sm">
+                    <option value="">All Regions</option>
+                    <option value="africa" th:selected="${region == 'africa'}">Africa</option>
+                    <option value="middle_east" th:selected="${region == 'middle_east'}">Middle East</option>
+                    <option value="west" th:selected="${region == 'west'}">USA / UK</option>
+                    <option value="south_asia" th:selected="${region == 'south_asia'}">India's neighbours</option>
+                    <option value="other" th:selected="${region == 'other'}">Other</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="p-country" class="form-label small fw-semibold">Country / ISO</label>
+                <input id="p-country" name="country" type="text" class="form-control form-control-sm" placeholder="e.g. NG or Japan" th:value="${country}">
+            </div>
+            <div class="col-md-2">
+                <label for="p-treatment" class="form-label small fw-semibold">Treatment</label>
+                <select id="p-treatment" name="treatmentId" class="form-select form-select-sm">
+                    <option value="">All Treatments</option>
+                    <option th:each="t : ${treatments}" th:value="${t.id}" th:text="${t.name}" th:selected="${t.id == treatmentId}">Treatment</option>
+                </select>
+            </div>
+            <div class="col-md-1 d-flex gap-1">
+                <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Filter</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Bulk Action Bar & Table -->
+    <div class="cj-card p-3">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
+            <div class="d-flex align-items-center gap-3">
+                <div class="form-check mb-0">
+                    <input class="form-check-input" type="checkbox" id="select-all-patients">
+                    <label class="form-check-label small fw-semibold" for="select-all-patients" th:text="#{patients.selectAll}">
+                        Select all on this page
+                    </label>
+                </div>
+                <span class="small text-muted" th:if="${patientPage != null}">
+                    Showing <strong th:text="${#lists.size(requests)}">0</strong> of <strong th:text="${patientPage.totalElements}">0</strong>
+                </span>
+            </div>
+            <button type="button" id="bulk-delete-btn" class="btn btn-outline-danger btn-sm" disabled>
+                <i class="bi bi-trash me-1" aria-hidden="true"></i>
+                <span th:text="#{patients.deleteSelected}">Delete selected</span>
+                (<span id="selected-count">0</span>)
+            </button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                <tr>
+                    <th style="width: 36px;"></th>
+                    <th>ID</th>
+                    <th>Patient</th>
+                    <th>Contact</th>
+                    <th>Country / Region</th>
+                    <th>Treatment</th>
+                    <th>Hospital</th>
+                    <th>Report</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(requests)}">
+                    <td colspan="10" class="text-center text-muted py-4">No patient requests match your filters.</td>
+                </tr>
+                <tr th:each="r : ${requests}">
+                    <td>
+                        <input class="form-check-input cj-patient-checkbox"
+                               type="checkbox"
+                               th:value="${r.id}"
+                               th:attr="aria-label=${'Select patient request #' + r.id}">
+                    </td>
+                    <td class="small text-muted" th:text="'#' + ${r.id}">#1</td>
+                    <td class="fw-semibold" th:text="${r.name}">Name</td>
+                    <td class="small" th:text="${r.contact}">Contact</td>
+                    <td class="small" th:text="${r.country + (r.countryCode != null ? ' [' + r.countryCode + ']' : '') + ' (' + r.region.code + ')'}">Kenya [KE]</td>
+                    <td class="small" th:text="${r.treatment != null ? r.treatment.name : 'General'}">Treatment</td>
+                    <td class="small">
+                        <span th:text="${r.orderedHospitalSummary != '' ? r.orderedHospitalSummary : 'Unassigned'}">Hospital</span>
+                        <span th:if="${r.travelPlan != null and r.travelPlan.exploreEnabled}" class="badge badge-value ms-1">Explore Plan</span>
+                    </td>
+                    <td>
+                        <a th:if="${r.reportPath != null}" th:href="@{/admin/patients/{id}/report(id=${r.id})}" class="badge badge-value text-decoration-none">
+                            <i class="bi bi-file-earmark-arrow-down me-1"></i>Download
+                        </a>
+                        <span th:unless="${r.reportPath != null}" class="small text-muted">—</span>
+                    </td>
+                    <td><span class="badge badge-standard" th:text="${r.status}">NEW</span></td>
+                    <td class="text-nowrap">
+                        <div class="d-flex gap-1">
+                            <a class="btn btn-primary btn-sm" th:href="@{/admin/patients/{id}(id=${r.id})}">Details</a>
+                            <a class="btn btn-outline-navy btn-sm" th:href="@{/admin/patients/{id}/edit(id=${r.id})}" th:text="#{patients.editBtn}">Edit</a>
+                            <form th:action="@{/admin/patients/{id}/delete(id=${r.id})}" method="post" class="d-inline">
+                                <button type="button"
+                                        class="btn btn-outline-danger btn-sm cj-delete-patient-trigger"
+                                        th:attr="data-patient-id=${r.id}, data-has-report=${r.reportPath != null}"
+                                        th:text="#{patients.deleteBtn}">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <nav th:if="${patientPage != null and patientPage.totalPages > 1}" aria-label="Patient requests pagination" class="d-flex justify-content-between align-items-center pt-3 mt-3 border-top">
+            <div class="small text-muted">
+                Page <span th:text="${patientPage.number + 1}">1</span> of <span th:text="${patientPage.totalPages}">1</span>
+            </div>
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item" th:classappend="${patientPage.first ? 'disabled' : ''}">
+                    <a class="page-link"
+                       th:href="@{/admin/patients(page=${patientPage.number - 1}, size=${patientPage.size}, q=${q}, status=${status}, region=${region}, country=${country}, treatmentId=${treatmentId})}">Previous</a>
+                </li>
+                <li class="page-item"
+                    th:each="p : ${#numbers.sequence(0, patientPage.totalPages - 1)}"
+                    th:classappend="${p == patientPage.number ? 'active' : ''}">
+                    <a class="page-link"
+                       th:text="${p + 1}"
+                       th:href="@{/admin/patients(page=${p}, size=${patientPage.size}, q=${q}, status=${status}, region=${region}, country=${country}, treatmentId=${treatmentId})}">1</a>
+                </li>
+                <li class="page-item" th:classappend="${patientPage.last ? 'disabled' : ''}">
+                    <a class="page-link"
+                       th:href="@{/admin/patients(page=${patientPage.number + 1}, size=${patientPage.size}, q=${q}, status=${status}, region=${region}, country=${country}, treatmentId=${treatmentId})}">Next</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</main>
+
+<!-- Single Patient Delete Confirmation Modal -->
+<div class="modal fade" id="delete-patient-modal" tabindex="-1" aria-labelledby="delete-patient-modal-label" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5 fw-bold" id="delete-patient-modal-label" th:text="#{patients.deleteConfirmTitle}">Delete Patient Request</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-1" th:text="#{patients.deleteConfirmMessage}">
+                    This permanently removes the patient's data, preferred hospital links, and uploaded medical report file from disk.
+                </p>
+                <p class="small text-muted fw-semibold mb-0" id="delete-patient-modal-target"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-navy btn-sm" data-bs-dismiss="modal" th:text="#{tours.cancelEdit}">Cancel</button>
+                <button type="button" class="btn btn-danger btn-sm" id="confirm-delete-patient-btn" th:text="#{patients.deleteBtn}">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bulk Delete Confirmation Modal -->
+<div class="modal fade" id="bulk-delete-modal" tabindex="-1" aria-labelledby="bulk-delete-modal-label" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5 fw-bold" id="bulk-delete-modal-label" th:text="#{patients.bulkConfirmTitle}">Confirm Bulk Delete</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0" id="bulk-delete-modal-summary">
+                    Delete selected patient requests? This permanently removes each patient's data and medical report file.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-navy btn-sm" data-bs-dismiss="modal" th:text="#{tours.cancelEdit}">Cancel</button>
+                <form id="bulk-delete-form" th:action="@{/admin/patients/bulk-delete}" method="post" class="d-inline">
+                    <div id="bulk-delete-hidden-ids"></div>
+                    <button type="submit" class="btn btn-danger btn-sm" th:text="#{patients.deleteBtn}">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/admin-patients.js}"></script>
+</body>
+</html>

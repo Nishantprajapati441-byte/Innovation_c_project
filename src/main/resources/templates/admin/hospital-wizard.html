@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" dir="ltr">
+<head th:replace="~{fragments/head :: head('Hospital Setup Wizard')}"></head>
+<body class="d-flex min-vh-100">
+
+<div th:replace="~{fragments/admin-sidebar :: sidebar('hospitals')}"></div>
+
+<main class="flex-grow-1 cj-admin-main p-4 p-lg-5">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <div>
+            <a th:href="@{/admin/hospitals}" class="small text-decoration-none">&larr; Back to Hospitals</a>
+            <h1 class="h3 fw-bold mt-1 mb-0" th:text="${wizardForm.id != null ? 'Edit Hospital' : 'Add New Hospital'}">Add New Hospital</h1>
+        </div>
+        <span class="small fw-semibold">Step <span id="wiz-step-num">1</span> of 9</span>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress mb-4" style="height: 10px;">
+        <div id="wiz-progress" class="progress-bar bg-primary" role="progressbar" style="width: 11%;"></div>
+    </div>
+
+    <div th:if="${wizardError}" class="alert cj-alert-error p-3 mb-4" th:text="${wizardError}">Error</div>
+
+    <div id="wiz-step-error" class="alert cj-alert-error p-3 mb-4 d-none" role="alert"></div>
+
+    <div class="cj-card p-4 p-md-5">
+        <form id="hospital-wizard-form"
+              th:action="@{/admin/hospitals/save}"
+              th:object="${wizardForm}"
+              method="post"
+              enctype="multipart/form-data">
+
+            <div th:if="${#fields.hasAnyErrors()}" class="alert cj-alert-error p-3 mb-4" role="alert">
+                <ul class="mb-0 ps-3">
+                    <li th:each="err : ${#fields.allErrors()}" th:text="${err}">Validation error</li>
+                </ul>
+            </div>
+
+            <input type="hidden" th:field="*{id}">
+
+            <!-- STEP 1: Basic Info -->
+            <div class="wiz-step" data-step="1">
+                <h2 class="h5 fw-bold mb-3">Step 1: Basic Information</h2>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="w-name" class="form-label small fw-semibold">Hospital Name *</label>
+                        <input id="w-name" type="text" class="form-control" th:field="*{name}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="w-status" class="form-label small fw-semibold">Status *</label>
+                        <select id="w-status" class="form-select" th:field="*{status}">
+                            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}">DRAFT</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="w-city" class="form-label small fw-semibold">Existing City</label>
+                        <select id="w-city" class="form-select" th:field="*{cityId}">
+                            <option value="">-- Select existing city --</option>
+                            <option th:each="c : ${cities}" th:value="${c.id}" th:text="${c.name}">Delhi</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="w-new-city" class="form-label small fw-semibold">Or Create New City</label>
+                        <input id="w-new-city" type="text" class="form-control" th:field="*{newCityName}" placeholder="e.g. Hyderabad">
+                    </div>
+                    <div class="col-12">
+                        <label for="w-address" class="form-label small fw-semibold">Full Address *</label>
+                        <input id="w-address" type="text" class="form-control" th:field="*{address}" required>
+                    </div>
+                    <div class="col-12">
+                        <div th:replace="~{fragments/admin-location-picker :: locationPicker}"></div>
+                    </div>
+                    <div class="col-md-8">
+                        <label for="w-map" class="form-label small fw-semibold">Google Maps Link</label>
+                        <input id="w-map" type="url" class="form-control" th:field="*{mapUrl}" placeholder="https://maps.google.com/?q=...">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="w-year" class="form-label small fw-semibold">Established Year</label>
+                        <input id="w-year" type="number" min="1800" max="2100" class="form-control" th:field="*{establishedYear}">
+                    </div>
+                    <div class="col-12">
+                        <label for="w-desc" class="form-label small fw-semibold">Description</label>
+                        <textarea id="w-desc" rows="3" class="form-control" th:field="*{description}"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 2: Accreditation & Rating (with Live Auto-Category Preview) -->
+            <div class="wiz-step d-none" data-step="2">
+                <h2 class="h5 fw-bold mb-3">Step 2: Accreditation &amp; Rating</h2>
+                <div class="alert cj-section-ice d-flex align-items-center justify-content-between p-3 mb-3">
+                    <div>
+                        <div class="small fw-semibold">Auto-Calculated Category Preview</div>
+                        <div class="small text-muted">JCI = Premium; NABH + Rating 4.5+ = Standard; otherwise Value</div>
+                    </div>
+                    <span id="w-category-preview" class="badge rounded-pill badge-value px-3 py-2 fs-6">Value</span>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="form-check p-3 rounded border bg-light ps-5">
+                            <input id="w-jci" class="form-check-input" type="checkbox" th:field="*{jciAccredited}">
+                            <label for="w-jci" class="form-check-label fw-semibold">JCI Accredited</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check p-3 rounded border bg-light ps-5">
+                            <input id="w-nabh" class="form-check-input" type="checkbox" th:field="*{nabhAccredited}">
+                            <label for="w-nabh" class="form-check-label fw-semibold">NABH Accredited</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="w-rating" class="form-label small fw-semibold">Rating (0.0 – 5.0) *</label>
+                        <input id="w-rating" type="number" step="0.1" min="0" max="5" class="form-control" th:field="*{rating}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="w-beds" class="form-label small fw-semibold">Number of Beds *</label>
+                        <input id="w-beds" type="number" min="1" class="form-control" th:field="*{beds}" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 3: Treatments & Prices -->
+            <div class="wiz-step d-none" data-step="3">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 fw-bold mb-0">Step 3: Treatments &amp; INR Prices</h2>
+                    <button type="button" id="add-treatment-row" class="btn btn-outline-navy btn-sm">+ Add another treatment</button>
+                </div>
+                <div id="treatment-rows" class="d-grid gap-3">
+                    <div class="treatment-row p-3 rounded border bg-light" th:each="tr, stat : *{treatments}">
+                        <div class="row g-2 align-items-end">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Existing Treatment</label>
+                                <select class="form-select form-select-sm" th:field="*{treatments[__${stat.index}__].treatmentId}">
+                                    <option value="">-- Pick treatment or enter new --</option>
+                                    <optgroup th:each="entry : ${groupedTreatments}" th:label="${entry.key.labelEn}">
+                                        <option th:each="t : ${entry.value}" th:value="${t.id}" th:text="${t.name}">Knee</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Or New Treatment (EN)</label>
+                                <input type="text" class="form-control form-control-sm" th:field="*{treatments[__${stat.index}__].newTreatmentName}" placeholder="Optional new type">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label small fw-semibold">Stay (days)</label>
+                                <input type="number" min="0" class="form-control form-control-sm" th:field="*{treatments[__${stat.index}__].stayDays}">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label small fw-semibold">Recovery (days)</label>
+                                <input type="number" min="0" class="form-control form-control-sm" th:field="*{treatments[__${stat.index}__].recoveryDays}">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Min Price (INR)</label>
+                                <input type="number" min="1" class="form-control form-control-sm" th:field="*{treatments[__${stat.index}__].priceInr}" placeholder="320000">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Max Price (INR, optional)</label>
+                                <input type="number" min="1" class="form-control form-control-sm" th:field="*{treatments[__${stat.index}__].priceMaxInr}" placeholder="420000">
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-check pt-2">
+                                    <input class="form-check-input" type="checkbox" th:field="*{treatments[__${stat.index}__].priceOnRequest}">
+                                    <label class="form-check-label small fw-semibold">Price on request</label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Source Note (optional)</label>
+                                <input type="text" class="form-control form-control-sm" th:field="*{treatments[__${stat.index}__].sourceNote}" placeholder="Official tariff / estimate">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 4: Doctors -->
+            <div class="wiz-step d-none" data-step="4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 fw-bold mb-0">Step 4: Specialist Doctors</h2>
+                    <button type="button" id="add-doctor-row" class="btn btn-outline-navy btn-sm">+ Add another doctor</button>
+                </div>
+                <div id="doctor-rows" class="d-grid gap-3">
+                    <div class="doctor-row p-3 rounded border bg-light" th:each="doc, stat : *{doctors}">
+                        <input type="hidden" th:field="*{doctors[__${stat.index}__].existingPhotoPath}">
+                        <div class="row g-2">
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Doctor Name</label>
+                                <input type="text" class="form-control form-control-sm" th:field="*{doctors[__${stat.index}__].name}" placeholder="Dr. ...">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Specialty</label>
+                                <input type="text" class="form-control form-control-sm" th:field="*{doctors[__${stat.index}__].specialty}">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label small fw-semibold">Qualification</label>
+                                <input type="text" class="form-control form-control-sm" th:field="*{doctors[__${stat.index}__].qualification}">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label small fw-semibold">Exp (yrs)</label>
+                                <input type="number" min="0" class="form-control form-control-sm" th:field="*{doctors[__${stat.index}__].experienceYears}">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label small fw-semibold">Photo</label>
+                                <input type="file" name="doctorPhotoFiles" accept="image/*" class="form-control form-control-sm">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 5: Facilities & Languages -->
+            <div class="wiz-step d-none" data-step="5">
+                <h2 class="h5 fw-bold mb-3">Step 5: Facilities &amp; Staff Languages</h2>
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <h3 class="h6 fw-bold mb-2">Facilities</h3>
+                        <div class="d-grid gap-2">
+                            <div class="form-check p-2 rounded border bg-light ps-5" th:each="fac : ${facilities}">
+                                <input class="form-check-input" type="checkbox"
+                                       th:id="${'fac-' + fac.id}"
+                                       th:value="${fac.id}"
+                                       th:field="*{facilityIds}">
+                                <label class="form-check-label small" th:for="${'fac-' + fac.id}" th:text="${fac.labelEn}">Halal</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h3 class="h6 fw-bold mb-2">Languages Spoken</h3>
+                        <div class="d-grid gap-2 mb-3">
+                            <div class="form-check p-2 rounded border bg-light ps-5" th:each="langOpt, stat : ${languageOptions}">
+                                <input class="form-check-input" type="checkbox"
+                                       th:id="${'lang-' + stat.index}"
+                                       th:value="${langOpt}"
+                                       th:field="*{languages}">
+                                <label class="form-check-label small" th:for="${'lang-' + stat.index}" th:text="${langOpt}">English</label>
+                            </div>
+                        </div>
+                        <label for="w-custom-lang" class="form-label small fw-semibold">Additional Languages (comma-separated)</label>
+                        <input id="w-custom-lang" type="text" class="form-control form-control-sm" th:field="*{customLanguages}" placeholder="Amharic, Somali">
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 6: International Patient Desk -->
+            <div class="wiz-step d-none" data-step="6">
+                <h2 class="h5 fw-bold mb-3">Step 6: International Patient Desk</h2>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="w-desk-name" class="form-label small fw-semibold">Contact Person</label>
+                        <input id="w-desk-name" type="text" class="form-control" th:field="*{deskContactName}">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="w-desk-email" class="form-label small fw-semibold">Desk Email</label>
+                        <input id="w-desk-email" type="email" class="form-control" th:field="*{deskEmail}">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="w-desk-wa" class="form-label small fw-semibold">Desk WhatsApp</label>
+                        <input id="w-desk-wa" type="text" class="form-control" th:field="*{deskWhatsapp}" placeholder="+91...">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="w-airport-km" class="form-label small fw-semibold">Airport Distance (km)</label>
+                        <input id="w-airport-km" type="number" step="0.1" min="0" class="form-control" th:field="*{airportDistanceKm}">
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 7: Photos -->
+            <div class="wiz-step d-none" data-step="7">
+                <h2 class="h5 fw-bold mb-3">Step 7: Hospital Photos &amp; Cover Image</h2>
+                <div class="mb-3" th:if="${!#lists.isEmpty(wizardForm.existingPhotoPaths)}">
+                    <div class="small fw-semibold mb-2">Existing Photos (pick cover):</div>
+                    <div class="row g-2">
+                        <div class="col-md-3" th:each="p, stat : *{existingPhotoPaths}">
+                            <div class="p-2 border rounded bg-light text-center">
+                                <input type="hidden" th:field="*{existingPhotoPaths[__${stat.index}__]}">
+                                <img th:src="${p}" alt="Hospital photo" class="img-fluid rounded mb-2" style="height: 80px; object-fit: cover;">
+                                <div class="form-check d-inline-block">
+                                    <input class="form-check-input" type="radio" th:field="*{coverIndex}" th:value="${stat.index}" th:id="${'cov-' + stat.index}">
+                                    <label class="form-check-label small" th:for="${'cov-' + stat.index}">Cover</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <label for="w-photos" class="form-label small fw-semibold">Upload New Hospital Photos (JPG, PNG, WebP)</label>
+                    <input id="w-photos" name="hospitalPhotoFiles" type="file" multiple accept="image/*" class="form-control">
+                </div>
+            </div>
+
+            <!-- STEP 8: Nearby Stays -->
+            <div class="wiz-step d-none" data-step="8">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 fw-bold mb-0">Step 8: Nearby Hotels &amp; Serviced Apartments</h2>
+                    <button type="button" id="add-stay-row" class="btn btn-outline-navy btn-sm">+ Add stay</button>
+                </div>
+                <div id="stay-rows" class="d-grid gap-3">
+                    <div class="stay-row p-3 rounded border bg-light" th:each="st, stat : *{stays}">
+                        <div class="row g-2">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Stay Name</label>
+                                <input type="text" class="form-control form-control-sm" th:field="*{stays[__${stat.index}__].name}" placeholder="e.g. Grand Care Suites">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Type</label>
+                                <select class="form-select form-select-sm" th:field="*{stays[__${stat.index}__].type}">
+                                    <option th:each="tp : ${stayTypes}" th:value="${tp}" th:text="${tp}">HOTEL</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Price / Night (INR)</label>
+                                <input type="number" min="1" class="form-control form-control-sm" th:field="*{stays[__${stat.index}__].pricePerNightInr}">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label small fw-semibold">Distance (km)</label>
+                                <input type="number" step="0.1" min="0" class="form-control form-control-sm" th:field="*{stays[__${stat.index}__].distanceKm}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 9: Review & Save -->
+            <div class="wiz-step d-none" data-step="9">
+                <h2 class="h5 fw-bold mb-3">Step 9: Review &amp; Save</h2>
+                <div id="w-review-box" class="p-4 rounded border bg-light small d-grid gap-2 mb-3"></div>
+                <p class="small text-muted mb-0">
+                    When saved as <strong>PUBLISHED</strong>, this hospital and any newly created city appear immediately on the public site.
+                </p>
+            </div>
+
+            <!-- Wizard Navigation Controls -->
+            <div class="d-flex justify-content-between align-items-center border-top pt-4 mt-4">
+                <button type="button" id="wiz-prev" class="btn btn-outline-navy" disabled>Previous</button>
+                <div class="d-flex gap-2">
+                    <button type="button" id="wiz-next" class="btn btn-primary">Next Step</button>
+                    <button type="submit" id="wiz-submit" class="btn btn-primary d-none">Save hospital</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script th:src="@{/js/admin-location-picker.js}"></script>
+<script th:src="@{/js/hospital-wizard.js}"></script>
+</body>
+</html>

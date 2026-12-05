@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside th:fragment="sidebar(activeSection)" class="cj-admin-sidebar p-4 d-flex flex-column justify-content-between" style="width: 260px; flex-shrink: 0;">
+    <div>
+        <a th:href="@{/admin/dashboard}" class="d-flex align-items-center gap-2 text-white text-decoration-none fw-bold fs-5 mb-4">
+            <i class="bi bi-heart-pulse-fill cj-gold-icon" aria-hidden="true"></i>
+            <span>CareJourney Admin</span>
+        </a>
+
+        <nav class="nav flex-column gap-1" aria-label="Admin Navigation">
+            <a class="nav-link rounded px-3 py-2 text-white"
+               th:classappend="${activeSection == 'dashboard' ? 'bg-primary fw-semibold' : 'opacity-75'}"
+               th:href="@{/admin/dashboard}">
+                <i class="bi bi-speedometer2 me-2" aria-hidden="true"></i>Dashboard
+            </a>
+            <a class="nav-link rounded px-3 py-2 text-white"
+               th:classappend="${activeSection == 'patients' ? 'bg-primary fw-semibold' : 'opacity-75'}"
+               th:href="@{/admin/patients}">
+                <i class="bi bi-people me-2" aria-hidden="true"></i>Patient Requests
+            </a>
+            <a class="nav-link rounded px-3 py-2 text-white"
+               th:classappend="${activeSection == 'visitors' ? 'bg-primary fw-semibold' : 'opacity-75'}"
+               th:href="@{/admin/visitors}">
+                <i class="bi bi-bar-chart me-2" aria-hidden="true"></i>Visitor Analytics
+            </a>
+            <a class="nav-link rounded px-3 py-2 text-white"
+               th:classappend="${activeSection == 'hospitals' ? 'bg-primary fw-semibold' : 'opacity-75'}"
+               th:href="@{/admin/hospitals}">
+                <i class="bi bi-hospital me-2" aria-hidden="true"></i>Hospitals &amp; Wizard
+            </a>
+            <a class="nav-link rounded px-3 py-2 text-white"
+               th:classappend="${activeSection == 'map' ? 'bg-primary fw-semibold' : 'opacity-75'}"
+               th:href="@{/admin/map}">
+                <i class="bi bi-geo-alt-fill me-2" aria-hidden="true"></i>Hospital Map
+            </a>
+            <a class="nav-link rounded px-3 py-2 text-white"
+               th:classappend="${activeSection == 'tours' ? 'bg-primary fw-semibold' : 'opacity-75'}"
+               th:href="@{/admin/tours}">
+                <i class="bi bi-compass me-2" aria-hidden="true"></i>City Tours
+            </a>
+            <a class="nav-link rounded px-3 py-2 text-white"
+               th:classappend="${activeSection == 'catalog' ? 'bg-primary fw-semibold' : 'opacity-75'}"
+               th:href="@{/admin/catalog}">
+                <i class="bi bi-sliders me-2" aria-hidden="true"></i>Cities, Tours &amp; Costs
+            </a>
+            <a class="nav-link rounded px-3 py-2 text-white"
+               th:classappend="${activeSection == 'countries' ? 'bg-primary fw-semibold' : 'opacity-75'}"
+               th:href="@{/admin/countries}">
+                <i class="bi bi-globe me-2" aria-hidden="true"></i>Supported Countries
+            </a>
+            <a class="nav-link rounded px-3 py-2 text-white"
+               th:classappend="${activeSection == 'audit' ? 'bg-primary fw-semibold' : 'opacity-75'}"
+               th:href="@{/admin/audit}">
+                <i class="bi bi-journal-check me-2" aria-hidden="true"></i>Audit Log
+            </a>
+            <a class="nav-link rounded px-3 py-2 text-white"
+               th:classappend="${activeSection == 'settings' ? 'bg-primary fw-semibold' : 'opacity-75'}"
+               th:href="@{/admin/settings}">
+                <i class="bi bi-gear me-2" aria-hidden="true"></i>Settings &amp; Password
+            </a>
+        </nav>
+    </div>
+
+    <div class="pt-4 border-top border-light border-opacity-10 d-grid gap-2">
+        <a th:href="@{/}" class="btn btn-sm btn-outline-light" target="_blank" rel="noopener noreferrer">
+            <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>View Public Site
+        </a>
+        <form th:action="@{/admin/logout}" method="post">
+            <button type="submit" class="btn btn-sm btn-outline-light w-100">
+                <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Logout
+            </button>
+        </form>
+    </div>
+</aside>
+</body>
+</html>

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:lang="${currentLang}"
+      th:dir="${isRtl} ? 'rtl' : 'ltr'">
+<head th:replace="~{fragments/head :: head(${hospital.name})}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+    <section class="cj-hero py-5">
+        <div class="container">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                <span class="badge rounded-pill px-3 py-2"
+                      th:classappend="${hospital.category.name() == 'PREMIUM' ? 'badge-premium' : (hospital.category.name() == 'STANDARD' ? 'badge-standard' : 'badge-value')}"
+                      th:text="${hospital.category.label}">Premium</span>
+                <span th:if="${hospital.jciAccredited}" class="badge bg-light text-dark">JCI</span>
+                <span th:if="${hospital.nabhAccredited}" class="badge bg-light text-dark">NABH</span>
+                <span th:if="${hospital.sampleData}" class="badge bg-warning text-dark" th:text="#{finder.sampleTag}">Sample Data</span>
+            </div>
+
+            <div class="row align-items-end g-3">
+                <div class="col-lg-8">
+                    <h1 class="h2 fw-bold text-white mb-2" th:text="${hospital.name}">Hospital Name</h1>
+                    <p class="text-white-50 mb-2">
+                        <i class="bi bi-geo-alt cj-gold-icon" aria-hidden="true"></i>
+                        <span th:text="${hospital.address}">Address</span>
+                        <span th:if="${hospital.mapUrl != null}">
+                            · <a class="link-light" th:href="${hospital.mapUrl}" target="_blank" rel="noopener noreferrer" th:text="#{detail.viewMap}">View Map</a>
+                        </span>
+                    </p>
+                    <div class="d-flex flex-wrap gap-3 small text-white">
+                        <span><i class="bi bi-star-fill cj-gold-icon" aria-hidden="true"></i> <strong th:text="${hospital.rating}">4.8</strong></span>
+                        <span><i class="bi bi-hospital cj-gold-icon" aria-hidden="true"></i> <span th:text="${hospital.beds}">500</span> <span th:text="#{finder.beds}">beds</span></span>
+                        <span th:if="${hospital.establishedYear != null}"><span th:text="#{detail.est}">Est.</span> <span th:text="${hospital.establishedYear}">1996</span></span>
+                        <span th:if="${hospital.airportDistanceKm != null}"><i class="bi bi-airplane cj-gold-icon" aria-hidden="true"></i> <span th:text="${hospital.airportDistanceKm}">20</span> km</span>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <div class="d-grid d-sm-flex flex-lg-column gap-2 justify-content-lg-end">
+                        <a class="btn btn-primary btn-lg px-4" th:href="@{/quote(hospital=${hospital.slug})}" th:text="#{detail.centralEnquiryBtn}">Include in CareJourney Enquiry</a>
+                        <a class="btn btn-outline-light-hero btn-sm px-3" th:href="@{/explore-india(hospital=${hospital.slug})}">
+                            <i class="bi bi-compass me-1 cj-gold-icon" aria-hidden="true"></i>
+                            <span th:text="#{explore.ctaButton}">Explore India During Your Medical Journey</span>
+                        </a>
+                    </div>
+                    <div class="small text-white-50 mt-2" th:text="#{detail.hospitalPrefsNote}">
+                        Selecting this hospital adds it as a preference on your CareJourney quote form.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-5">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-8 d-grid gap-4">
+                    <!-- Overview & Gallery -->
+                    <div class="cj-card p-4">
+                        <h2 class="h5 fw-bold mb-3" th:text="#{detail.about}">About This Hospital</h2>
+                        <p class="cj-prose mb-4" th:text="${hospital.description}">Description</p>
+                        <div class="row g-3" th:if="${!#lists.isEmpty(hospital.photos)}">
+                            <div class="col-md-6" th:each="p : ${hospital.photos}">
+                                <img th:src="${p.path}" th:alt="${hospital.name}" class="img-fluid rounded border w-100" style="height: 200px; object-fit: cover;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Treatments & Prices -->
+                    <div class="cj-card p-4">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                            <h2 class="h5 fw-bold mb-0" th:text="#{detail.treatments}">Treatments &amp; Package Pricing</h2>
+                            <span class="small text-muted" th:text="#{preview.priceNote}">Approximate price in your currency. Final bill is in INR.</span>
+                        </div>
+                        <div th:if="${hasTransplantTreatments}" class="alert alert-warning small mb-3" role="note" th:text="${transplantNotice}">
+                            Transplant notice
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0">
+                                <thead>
+                                <tr>
+                                    <th th:text="#{detail.treatmentCol}">Treatment</th>
+                                    <th th:text="#{detail.priceCol}">Estimated Price</th>
+                                    <th th:text="#{detail.stayCol}">Hospital Stay</th>
+                                    <th th:text="#{detail.recoveryCol}">Recovery</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="row : ${treatmentRows}">
+                                    <td class="fw-semibold">
+                                        <span th:text="${row.treatmentName}">Knee Replacement</span>
+                                        <span th:if="${row.samplePrice}" class="badge bg-light text-dark border ms-1">Sample</span>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold text-primary" th:text="${row.convertedPrice}">USD 3,500</div>
+                                        <div class="small text-muted" th:if="${!#strings.isEmpty(row.inrPrice)}" th:text="${row.inrPrice}">INR 295,000</div>
+                                        <div class="small text-muted" th:if="${!#strings.isEmpty(row.sourceNote)}" th:text="${row.sourceNote}">Source note</div>
+                                        <div class="small text-muted" th:if="${!#strings.isEmpty(row.lastUpdatedDate)}">
+                                            <span>Last updated: </span><span th:text="${row.lastUpdatedDate}">2026-12-01</span>
+                                            <span th:if="${row.stale}" class="badge bg-warning text-dark ms-1">Stale (&gt;90d)</span>
+                                        </div>
+                                        <a th:if="${row.priceOnRequest}" class="btn btn-outline-navy btn-sm mt-1"
+                                           th:href="@{/quote(hospital=${hospital.slug},treatment=${row.treatmentSlug})}"
+                                           th:text="#{nav.requestQuote}">Request quote</a>
+                                    </td>
+                                    <td th:text="${row.stayDays} + ' days'">5 days</td>
+                                    <td th:text="${row.recoveryDays} + ' days'">16 days</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Hospital Location Map & Geoapify Nearby Accommodation -->
+                    <div id="hospital-location-section"
+                         class="d-grid gap-4"
+                         th:attr="data-slug=${hospital.slug},
+                                  data-has-coords=${hasHospitalCoordinates},
+                                  data-lat=${hospital.latitude},
+                                  data-lon=${hospital.longitude},
+                                  data-name=${hospital.name},
+                                  data-address=${hospitalPublicAddress},
+                                  data-stays-enabled=${nearbyStaysFeatureEnabled},
+                                  data-default-radius=${nearbyStaysDefaultRadiusKm},
+                                  data-msg-unavailable=#{detail.nearbyUnavailable},
+                                  data-msg-website=#{detail.nearbyWebsite},
+                                  data-msg-no-website=#{detail.nearbyNoWebsite},
+                                  data-msg-show-on-map=#{detail.nearbyShowOnMap},
+                                  data-msg-address-missing=#{detail.nearbyAddressMissing},
+                                  data-msg-cat-hotel=#{detail.catHotel},
+                                  data-msg-cat-guest-house=#{detail.catGuestHouse},
+                                  data-msg-cat-apartment=#{detail.catApartment},
+                                  data-msg-cat-accommodation=#{detail.catAccommodation}">
+
+                        <div class="cj-card p-4">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                                <h2 class="h5 fw-bold mb-0" th:text="#{detail.locationMapTitle}">Hospital Location Map</h2>
+                                <span th:if="${hasHospitalCoordinates}" class="small text-muted">
+                                    <span th:text="${hospital.latitude} + ', ' + ${hospital.longitude}">28.540, 77.283</span>
+                                    ·
+                                    <a class="text-decoration-none"
+                                       th:href="@{https://www.openstreetmap.org/(mlat=${hospital.latitude},mlon=${hospital.longitude})}"
+                                       target="_blank" rel="noopener noreferrer"
+                                       th:text="#{detail.viewMap}">View Map</a>
+                                </span>
+                            </div>
+
+                            <div th:if="${hasHospitalCoordinates}">
+                                <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+                                <div id="hospital-detail-map"
+                                     class="rounded border"
+                                     style="height: 320px; width: 100%;"
+                                     th:attr="aria-label=#{detail.locationMapTitle}"></div>
+                                <div class="small text-muted mt-2" th:text="${hospitalPublicAddress}">Address</div>
+                            </div>
+
+                            <div id="hospital-map-fallback"
+                                 th:unless="${hasHospitalCoordinates}"
+                                 class="alert alert-light border small mb-0">
+                                <i class="bi bi-geo-alt me-1 cj-gold-icon" aria-hidden="true"></i>
+                                <span th:text="#{detail.mapUnavailable}">Map coordinates are not available for this hospital yet.</span>
+                                <div class="fw-semibold mt-1" th:text="${hospitalPublicAddress}">Address</div>
+                            </div>
+                        </div>
+
+                        <div id="nearby-stays-card" class="cj-card p-4">
+                            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+                                <div>
+                                    <h2 class="h5 fw-bold mb-1" th:text="#{detail.nearbyAccommodationTitle}">Nearby Accommodation</h2>
+                                    <p class="small text-muted mb-0" th:text="#{detail.nearbyAccommodationSubtitle}">
+                                        Discover hotels, guest houses, and serviced apartments near this hospital.
+                                    </p>
+                                </div>
+                                <div th:if="${hasHospitalCoordinates and nearbyStaysFeatureEnabled}" class="d-flex align-items-center gap-2">
+                                    <label for="nearby-stays-radius" class="small fw-semibold text-nowrap" th:text="#{detail.nearbyRadiusLabel}">Search radius</label>
+                                    <select id="nearby-stays-radius" class="form-select form-select-sm" style="width: auto;">
+                                        <option th:each="r : ${nearbyStaysRadiusOptions}"
+                                                th:value="${r}"
+                                                th:text="${r} + ' km'"
+                                                th:selected="${r == nearbyStaysDefaultRadiusKm}">5 km</option>
+                                    </select>
+                                    <button id="nearby-stays-refresh" type="button" class="btn btn-outline-navy btn-sm" aria-label="Refresh">
+                                        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div th:if="${!hasHospitalCoordinates}" class="alert alert-light border small mb-0" th:text="#{detail.mapUnavailable}">
+                                Map coordinates are not available for this hospital yet.
+                            </div>
+
+                            <div th:if="${hasHospitalCoordinates and !nearbyStaysFeatureEnabled}" class="alert alert-light border small mb-0" th:text="#{detail.nearbyUnavailable}">
+                                Live nearby accommodation search is currently unavailable.
+                            </div>
+
+                            <div th:if="${hasHospitalCoordinates and nearbyStaysFeatureEnabled}">
+                                <div id="nearby-stays-loading" class="small text-muted py-2 d-none" role="status">
+                                    <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+                                    <span th:text="#{detail.nearbyLoading}">Searching nearby accommodation...</span>
+                                </div>
+                                <div id="nearby-stays-error" class="alert alert-warning small d-none mb-2" role="alert"></div>
+                                <div id="nearby-stays-empty" class="alert alert-light border small d-none mb-2" th:text="#{detail.nearbyEmpty}">
+                                    No nearby accommodation found within the selected radius.
+                                </div>
+                                <div id="nearby-stays-list" class="row g-3"></div>
+                                <div class="small text-muted mt-3 pt-2 border-top">
+                                    <div th:text="#{detail.nearbyProviderNote}">
+                                        Accommodation details are provided by Geoapify around the hospital's public coordinates.
+                                    </div>
+                                    <div class="mt-1">
+                                        Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener noreferrer">Geoapify</a>
+                                        &middot; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">&copy; OpenStreetMap contributors</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Doctors -->
+                    <div class="cj-card p-4" th:if="${!#lists.isEmpty(hospital.doctors)}">
+                        <h2 class="h5 fw-bold mb-3" th:text="#{detail.doctors}">Specialist Doctors</h2>
+                        <div class="row g-3">
+                            <div class="col-md-6" th:each="doc : ${hospital.doctors}">
+                                <div class="d-flex align-items-center gap-3 p-3 rounded border bg-light h-100">
+                                    <img th:src="${doc.photoPath != null ? doc.photoPath : '/images/doctors/doctor-placeholder.svg'}"
+                                         th:alt="${doc.name}"
+                                         class="rounded-circle border flex-shrink-0"
+                                         width="64" height="64" style="object-fit: cover;">
+                                    <div>
+                                        <div class="fw-bold" th:text="${doc.name}">Doctor Name</div>
+                                        <div class="small text-primary fw-semibold" th:text="${doc.specialty}">Specialty</div>
+                                        <div class="small text-muted" th:text="${doc.qualification} + ' · ' + ${doc.experienceYears} + ' yrs'">MS · 20 yrs</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar: International Desk, Facilities, Languages, Stays -->
+                <div class="col-lg-4 d-grid gap-4 align-content-start">
+                    <div class="cj-card p-4 border-primary border-opacity-25">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <i class="bi bi-shield-lock-fill text-primary" aria-hidden="true"></i>
+                            <h2 class="h6 fw-bold mb-0" th:text="#{detail.privacyNoticeTitle}">Centralized CareJourney Enquiry</h2>
+                        </div>
+                        <p class="small text-muted mb-3" th:text="#{detail.privacyNoticeBody}">
+                            Hospital pages are informational. When you request a quote from CareJourney, your enquiry and medical files remain in CareJourney's private system and are never emailed or WhatsApped automatically to hospitals.
+                        </p>
+                        <div class="d-grid gap-2">
+                            <a class="btn btn-primary w-100" th:href="@{/quote(hospital=${hospital.slug})}" th:text="#{nav.requestQuote}">Request quote</a>
+                            <a class="btn btn-outline-navy btn-sm w-100" th:href="@{/explore-india(hospital=${hospital.slug})}">
+                                <i class="bi bi-compass me-1" aria-hidden="true"></i>
+                                <span th:text="#{explore.ctaButton}">Explore India During Your Medical Journey</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="cj-card p-4">
+                        <h2 class="h6 fw-bold mb-3" th:text="#{detail.facilities}">Patient Facilities</h2>
+                        <div class="d-flex flex-wrap gap-2">
+                            <span th:each="fac : ${hospital.facilities}"
+                                  class="badge"
+                                  th:classappend="${highlightKeys.contains(fac.key) ? 'border border-primary bg-light text-primary' : 'bg-light text-dark border'}"
+                                  th:text="${fac.getLocalizedLabel(currentLang)}">Halal Food</span>
+                        </div>
+                    </div>
+
+                    <div class="cj-card p-4">
+                        <h2 class="h6 fw-bold mb-3" th:text="#{detail.languages}">Languages Spoken</h2>
+                        <div class="d-flex flex-wrap gap-2">
+                            <span th:each="langItem : ${hospital.languages}" class="badge badge-value" th:text="${langItem.language}">English</span>
+                        </div>
+                    </div>
+
+                    <div class="cj-card p-4">
+                        <h2 class="h6 fw-bold mb-3" th:text="#{detail.nearbyStays}">Nearby Recovery Stays</h2>
+                        <ul class="list-unstyled small d-grid gap-2 mb-0">
+                            <li th:each="s : ${nearbyStays}" class="p-2 rounded border bg-light">
+                                <div class="fw-semibold" th:text="${s.name}">Hotel</div>
+                                <div class="text-muted" th:text="${s.typeLabel} + ' · ' + ${s.distanceKm} + ' km'">Hotel · 1 km</div>
+                                <div class="fw-bold text-primary" th:text="${s.pricePerNightConverted} + '/night (' + ${s.pricePerNightInr} + ')'">USD 50</div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/cookie-notice :: cookieNotice}"></div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+<th:block th:if="${hasHospitalCoordinates}">
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script th:src="@{/js/hospital-detail-map.js}"></script>
+</th:block>
+</body>
+</html>

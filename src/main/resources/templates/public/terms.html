@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:lang="${currentLang}"
+      th:dir="${isRtl} ? 'rtl' : 'ltr'">
+<head th:replace="~{fragments/head :: head(#{footer.terms})}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+    <section class="cj-hero py-4">
+        <div class="container">
+            <h1 class="h2 fw-bold text-white mb-1" th:text="#{footer.terms}">Terms of Service</h1>
+        </div>
+    </section>
+
+    <section class="py-5">
+        <div class="container">
+            <div class="cj-card p-4 p-md-5 d-grid gap-3">
+                <h2 class="h5 fw-bold mb-0">1. Platform Role &amp; Medical Disclaimer</h2>
+                <p class="small cj-prose mb-0">
+                    CareJourney India provides hospital comparison information, cost estimates, and travel coordination services. Not medical advice. Results are never guaranteed. All clinical decisions and final treatment plans are provided solely by independent licensed physicians and hospitals.
+                </p>
+
+                <h2 class="h5 fw-bold mb-0 mt-2">2. Currency, Pricing &amp; Enquiry Coordination</h2>
+                <p class="small cj-prose mb-0">
+                    Approximate prices converted into USD, GBP, AED, SAR, NGN, KES, or ZAR are indicative estimates based on cached exchange rates. Any final clinical fee is issued in INR by the treating institution after clinical assessment. All enquiries submitted on this platform go exclusively to CareJourney India; selecting hospitals on the quote form expresses a preference only and requires explicit patient consent and manual coordinator action before any dossier sharing occurs.
+                </p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/cookie-notice :: cookieNotice}"></div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

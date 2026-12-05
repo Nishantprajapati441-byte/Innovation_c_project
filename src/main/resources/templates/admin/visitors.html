@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" dir="ltr">
+<head th:replace="~{fragments/head :: head('Visitor Analytics')}"></head>
+<body class="d-flex flex-column flex-lg-row min-vh-100">
+
+<div th:replace="~{fragments/admin-sidebar :: sidebar('visitors')}"></div>
+
+<main class="flex-grow-1 cj-admin-main p-4 p-lg-5">
+    <div class="mb-4">
+        <h1 class="h3 fw-bold mb-1">Visitor Analytics</h1>
+        <p class="small text-muted mb-0">
+            Privacy-preserving visit tracking recorded by <code>VisitTrackingFilter</code> (no raw IP addresses stored).
+            Total tracked page views: <strong th:text="${totalVisits}">0</strong>
+        </p>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="cj-card p-3 h-100">
+                <h2 class="h6 fw-bold mb-3">By Region</h2>
+                <ul class="list-unstyled small d-grid gap-2 mb-0">
+                    <li th:each="r : ${byRegion}" class="d-flex justify-content-between border-bottom pb-1">
+                        <span th:text="${r.label}">west</span>
+                        <strong th:text="${r.count}">0</strong>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="cj-card p-3 h-100">
+                <h2 class="h6 fw-bold mb-3">By Language</h2>
+                <ul class="list-unstyled small d-grid gap-2 mb-0">
+                    <li th:each="r : ${byLanguage}" class="d-flex justify-content-between border-bottom pb-1">
+                        <span th:text="${r.label}">en</span>
+                        <strong th:text="${r.count}">0</strong>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="cj-card p-3 h-100">
+                <h2 class="h6 fw-bold mb-3">By Currency</h2>
+                <ul class="list-unstyled small d-grid gap-2 mb-0">
+                    <li th:each="r : ${byCurrency}" class="d-flex justify-content-between border-bottom pb-1">
+                        <span th:text="${r.label}">USD</span>
+                        <strong th:text="${r.count}">0</strong>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="cj-card p-3 h-100">
+                <h2 class="h6 fw-bold mb-3">Top Pages</h2>
+                <ul class="list-unstyled small d-grid gap-2 mb-0">
+                    <li th:each="r : ${byPath}" class="d-flex justify-content-between border-bottom pb-1">
+                        <span th:text="${r.label}">/</span>
+                        <strong th:text="${r.count}">0</strong>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="cj-card p-4">
+        <h2 class="h6 fw-bold mb-3">Recent Public Page Visits (Last 25)</h2>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>Path</th>
+                    <th>Region</th>
+                    <th>Language</th>
+                    <th>Currency</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(recentVisits)}">
+                    <td colspan="5" class="text-center text-muted py-3">No visits recorded yet.</td>
+                </tr>
+                <tr th:each="v : ${recentVisits}">
+                    <td class="small text-muted" th:text="${v.createdAt}">2026-12-04</td>
+                    <td class="small fw-semibold" th:text="${v.path}">/</td>
+                    <td class="small" th:text="${v.region}">west</td>
+                    <td class="small" th:text="${v.language}">en</td>
+                    <td class="small" th:text="${v.currency}">USD</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

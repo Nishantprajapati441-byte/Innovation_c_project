@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="cookieNotice"
+     id="cj-cookie-notice"
+     class="d-none border-top border-primary bg-white py-2 px-3 shadow-sm fixed-bottom"
+     role="region"
+     aria-label="Cookie notice">
+    <div class="container d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 small">
+        <span th:text="#{cookie.message}">
+            We use essential cookies to remember your region, language, and currency preferences.
+        </span>
+        <button type="button" id="cj-cookie-accept" class="btn btn-primary btn-sm align-self-start align-self-sm-center" th:text="#{cookie.accept}">
+            Accept
+        </button>
+    </div>
+</div>
+</body>
+</html>

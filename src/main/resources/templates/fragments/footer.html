@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="footer">
+    <footer class="cj-footer pt-5 pb-4 mt-auto border-top border-light border-opacity-10">
+        <div class="container">
+            <div class="row gy-3 align-items-center justify-content-between">
+                <div class="col-md-5">
+                    <div class="d-flex align-items-center gap-2 fw-bold fs-5">
+                        <i class="bi bi-heart-pulse-fill cj-gold-icon" aria-hidden="true"></i>
+                        <span th:text="#{brand.name}">CareJourney India</span>
+                    </div>
+                    <p class="small text-white-50 mb-2 mt-1 cj-prose" th:text="#{brand.tagline}">
+                        World-Class Medical Care &amp; Recovery Journeys in India
+                    </p>
+                    <div class="d-flex flex-wrap gap-3 small text-white-50">
+                        <a class="link-light link-underline-opacity-0 link-underline-opacity-100-hover"
+                           th:href="'mailto:' + ${siteSetting.supportEmail}">
+                            <i class="bi bi-envelope me-1 cj-gold-icon" aria-hidden="true"></i>
+                            <span th:text="${siteSetting.supportEmail}">care@carejourney.in</span>
+                        </a>
+                        <a class="link-light link-underline-opacity-0 link-underline-opacity-100-hover"
+                           th:href="@{/quote}">
+                            <i class="bi bi-shield-lock me-1 cj-gold-icon" aria-hidden="true"></i>
+                            <span th:text="#{nav.requestQuote}">Request quote</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-md-7 d-flex flex-wrap gap-3 justify-content-md-end small">
+                    <a class="link-light link-underline-opacity-0 link-underline-opacity-100-hover" th:href="@{/hospitals}" th:text="#{nav.hospitals}">Find Hospitals</a>
+                    <a class="link-light link-underline-opacity-0 link-underline-opacity-100-hover" th:href="@{/treatments}" th:text="#{nav.treatments}">Treatments</a>
+                    <a class="link-light link-underline-opacity-0 link-underline-opacity-100-hover" th:href="@{/cities}" th:text="#{nav.cities}">Cities</a>
+                    <a class="link-light link-underline-opacity-0 link-underline-opacity-100-hover" th:href="@{/visa-guide}" th:text="#{nav.visaGuide}">Visa &amp; Travel</a>
+                    <a class="link-light link-underline-opacity-0 link-underline-opacity-100-hover" th:href="@{/faq}" th:text="#{nav.faq}">FAQ</a>
+                    <a class="link-light link-underline-opacity-0 link-underline-opacity-100-hover" th:href="@{/contact}" th:text="#{nav.contact}">Contact</a>
+                    <a class="link-light link-underline-opacity-0 link-underline-opacity-100-hover" th:href="@{/privacy}" th:text="#{footer.privacy}">Privacy Policy</a>
+                    <a class="link-light link-underline-opacity-0 link-underline-opacity-100-hover" th:href="@{/terms}" th:text="#{footer.terms}">Terms of Service</a>
+                </div>
+            </div>
+
+            <hr class="cj-gold-divider my-4">
+
+            <div class="d-flex flex-column flex-sm-row gap-2 align-items-sm-center justify-content-between small">
+                <div class="d-inline-flex align-items-center gap-2 rounded px-3 py-1 bg-white bg-opacity-10">
+                    <i class="bi bi-shield-exclamation cj-gold-icon" aria-hidden="true"></i>
+                    <span th:text="#{footer.disclaimer}">Not medical advice. Results are never guaranteed.</span>
+                </div>
+                <div class="text-white-50 d-flex flex-wrap align-items-center gap-2">
+                    <span>Rates updated: <span th:text="${ratesUpdatedAt}">2026-12-04 12:00</span></span>
+                    <span aria-hidden="true">·</span>
+                    <a class="link-light" href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">Rates By Exchange Rate API</a>
+                    <span aria-hidden="true">·</span>
+                    <span th:text="#{footer.copyright(${currentYear})}">© 2026 CareJourney India. All rights reserved.</span>
+                    <span th:unless="${#strings.startsWith(currentPath, '/admin')}" aria-hidden="true">·</span>
+                    <a th:unless="${#strings.startsWith(currentPath, '/admin')}"
+                       th:href="${isAdminAuthenticated} ? @{/admin/dashboard} : @{/admin/login}"
+                       class="cj-footer-admin-link d-inline-flex align-items-center gap-1">
+                        <i class="bi bi-lock-fill" aria-hidden="true"></i>
+                        <span th:text="${isAdminAuthenticated} ? #{footer.goToAdmin} : #{footer.adminLogin}">Admin Login</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating 24/7 WhatsApp Support Button -->
+    <a class="cj-whatsapp-float d-inline-flex align-items-center gap-2"
+       th:href="'https://wa.me/' + ${whatsappDigits}"
+       target="_blank"
+       rel="noopener noreferrer"
+       th:attr="aria-label=#{whatsapp.label}">
+        <i class="bi bi-whatsapp fs-5" aria-hidden="true"></i>
+        <span class="d-none d-sm-inline" th:text="#{whatsapp.label}">24/7 WhatsApp Support</span>
+    </a>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/app.js}"></script>
+</div>
+</body>
+</html>

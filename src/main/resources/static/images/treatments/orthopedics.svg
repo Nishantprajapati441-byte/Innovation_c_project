@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80" role="img" aria-label="Orthopedics and Joint Replacement">
+  <rect width="120" height="80" rx="14" fill="#E0F2FE"/>
+  <rect x="38" y="14" width="44" height="52" rx="12" fill="#FFFFFF" stroke="#172554" stroke-width="3"/>
+  <circle cx="60" cy="40" r="11" fill="#E0F2FE" stroke="#2563EB" stroke-width="3"/>
+  <line x1="60" y1="18" x2="60" y2="29" stroke="#C5A46D" stroke-width="4" stroke-linecap="round"/>
+  <line x1="60" y1="51" x2="60" y2="62" stroke="#C5A46D" stroke-width="4" stroke-linecap="round"/>
+</svg>

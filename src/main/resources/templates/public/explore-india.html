@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:lang="${currentLang}"
+      th:dir="${isRtl} ? 'rtl' : 'ltr'">
+<head th:replace="~{fragments/head :: head(#{explore.pageTitle})}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1"
+      id="explore-root"
+      th:attr="data-hospital-slug=${exploreContext.hospitalSlug != null ? exploreContext.hospitalSlug : ''},
+               data-city-slug=${exploreContext.citySlug},
+               data-hospital-lat=${exploreContext.latitude},
+               data-hospital-lon=${exploreContext.longitude},
+               data-currency=${selectedBudgetCurrency},
+               data-csrf-token=${_csrf != null ? _csrf.token : ''},
+               data-csrf-header=${_csrf != null ? _csrf.headerName : 'X-CSRF-TOKEN'},
+               data-msg-provisional=#{explore.scheduleProvisionalNote},
+               data-msg-conflict=#{explore.scheduleConflictAlert},
+               data-msg-route-checking=#{explore.routeChecking}">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+
+    <!-- Hero -->
+    <section class="cj-hero py-5">
+        <div class="container">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <span class="d-inline-flex align-items-center gap-2 rounded-pill px-3 py-1 small fw-semibold bg-white bg-opacity-10 border border-light border-opacity-25">
+                        <i class="bi bi-compass cj-gold-icon" aria-hidden="true"></i>
+                        <span th:text="#{explore.badge}">CareJourney Explore India</span>
+                    </span>
+                    <h1 class="h2 fw-bold text-white mt-3 mb-2" th:text="#{explore.pageTitle}">
+                        Explore India During Your Medical Journey
+                    </h1>
+                    <p class="text-white-50 mb-3 cj-prose" th:text="#{explore.subtitle}">
+                        Discover landmarks near your preferred hospital, estimate travel expenses separately from medical fees, and outline an optional recovery-aware itinerary.
+                    </p>
+                    <div class="alert alert-light border-0 small mb-0 d-inline-flex align-items-start gap-2"
+                         style="background: rgba(255,255,255,0.12); color: #ffffff;" role="note">
+                        <i class="bi bi-heart-pulse cj-gold-icon mt-1" aria-hidden="true"></i>
+                        <span th:text="#{explore.medicalPriorityBanner}">
+                            Medical care and recovery always come first. Sightseeing is completely optional—please follow your treating doctor's advice before any travel.
+                        </span>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="cj-card p-4">
+                        <h2 class="h6 fw-bold mb-2" th:text="#{explore.hospitalContextTitle}">Hospital &amp; Destination Hub</h2>
+                        <div class="d-grid gap-2">
+                            <div>
+                                <label for="ex-hospital-select" class="form-label small fw-semibold mb-1" th:text="#{quote.hospital}">Preferred Hospital</label>
+                                <select id="ex-hospital-select" class="form-select form-select-sm">
+                                    <option value="" th:text="#{explore.noSpecificHospital}">-- Browse by City Hub --</option>
+                                    <option th:each="h : ${publishedHospitals}"
+                                            th:value="${h.slug}"
+                                            th:data-city="${h.citySlug}"
+                                            th:text="${h.name + ' (' + h.cityName + ')'}"
+                                            th:selected="${exploreContext.hospitalSlug != null and exploreContext.hospitalSlug == h.slug}">Hospital</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="ex-city-select" class="form-label small fw-semibold mb-1" th:text="#{explore.cityHubLabel}">Medical Destination City</label>
+                                <select id="ex-city-select" class="form-select form-select-sm">
+                                    <option th:each="c : ${publishedCities}"
+                                            th:value="${c.slug}"
+                                            th:text="${c.name}"
+                                            th:selected="${exploreContext.citySlug == c.slug}">Delhi</option>
+                                </select>
+                            </div>
+                            <div class="small text-muted" id="ex-coords-status">
+                                <i class="bi bi-geo-alt-fill text-primary me-1" aria-hidden="true"></i>
+                                <span th:if="${exploreContext.usingHospitalCoordinates}" th:text="#{explore.usingHospitalCoords}">Hospital saved coordinates active</span>
+                                <span th:unless="${exploreContext.usingHospitalCoordinates}" th:text="#{explore.usingCityCoords}">City center coordinates active (hospital coordinates not set)</span>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2 pt-1">
+                                <button type="button" id="ex-apply-quote-btn" class="btn btn-primary btn-sm flex-grow-1" th:text="#{explore.continueToQuote}">
+                                    Apply Plan to Quote Form
+                                </button>
+                                <a class="btn btn-outline-navy btn-sm" th:href="@{/quote(hospital=${exploreContext.hospitalSlug})}" th:text="#{explore.skipToQuote}">
+                                    Skip Sightseeing
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Medical Schedule Awareness + Preferences -->
+    <section class="py-4 border-bottom bg-white">
+        <div class="container">
+            <div class="row g-3 align-items-end">
+                <div class="col-6 col-md-2">
+                    <label for="ex-treat-start" class="form-label small fw-semibold" th:text="#{explore.treatmentStart}">Treatment Start</label>
+                    <input id="ex-treat-start" type="date" class="form-control form-control-sm">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label for="ex-treat-end" class="form-label small fw-semibold" th:text="#{explore.treatmentEnd}">Treatment End</label>
+                    <input id="ex-treat-end" type="date" class="form-control form-control-sm">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label for="ex-sight-start" class="form-label small fw-semibold" th:text="#{explore.sightseeingStart}">Sightseeing From</label>
+                    <input id="ex-sight-start" type="date" class="form-control form-control-sm">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label for="ex-travellers" class="form-label small fw-semibold" th:text="#{explore.travellersLabel}">Patients</label>
+                    <input id="ex-travellers" type="number" min="1" max="15" value="1" class="form-control form-control-sm">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label for="ex-companions" class="form-label small fw-semibold" th:text="#{explore.companionsLabel}">Companions</label>
+                    <input id="ex-companions" type="number" min="0" max="15" value="1" class="form-control form-control-sm">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label for="ex-travel-days" class="form-label small fw-semibold" th:text="#{explore.stayDaysLabel}">Total Trip Days</label>
+                    <input id="ex-travel-days" type="number" min="1" max="90" value="7" class="form-control form-control-sm">
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
+                <div class="d-flex flex-wrap gap-2 small">
+                    <label class="form-check form-check-inline mb-0">
+                        <input class="form-check-input ex-pref-check" type="checkbox" value="Wheelchair Accessible Vehicle">
+                        <span class="form-check-label" th:text="#{explore.prefWheelchair}">Wheelchair Accessible</span>
+                    </label>
+                    <label class="form-check form-check-inline mb-0">
+                        <input class="form-check-input ex-pref-check" type="checkbox" value="Gentle / Recovery Pace" checked>
+                        <span class="form-check-label" th:text="#{explore.prefGentle}">Gentle / Recovery Pace</span>
+                    </label>
+                    <label class="form-check form-check-inline mb-0">
+                        <input class="form-check-input ex-pref-check" type="checkbox" value="Local Language Guide / Interpreter">
+                        <span class="form-check-label" th:text="#{explore.prefGuide}">Guide / Interpreter</span>
+                    </label>
+                    <label class="form-check form-check-inline mb-0">
+                        <input class="form-check-input ex-pref-check" type="checkbox" value="Halal / Vegetarian Meal Options">
+                        <span class="form-check-label" th:text="#{explore.prefDiet}">Halal / Vegetarian Dining</span>
+                    </label>
+                </div>
+                <span id="ex-schedule-badge" class="badge rounded-pill badge-value px-3 py-2" th:text="#{explore.scheduleProvisionalBadge}">
+                    Provisional Schedule (medical dates pending)
+                </span>
+            </div>
+
+            <div id="ex-schedule-warning" class="alert alert-warning small mt-3 mb-0 d-none" role="alert"></div>
+        </div>
+    </section>
+
+    <!-- Destination Discovery + Interactive Map -->
+    <section class="py-5">
+        <div class="container">
+            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 mb-3">
+                <div>
+                    <h2 class="h4 fw-bold mb-1" th:text="#{explore.destinationsTitle}">Curated Tourist Destinations</h2>
+                    <p class="small text-muted mb-0" th:text="#{explore.destinationsSub}">
+                        Showing verified public landmarks near your selected hub first. Select destinations to add to your travel budget and optional itinerary.
+                    </p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <select id="ex-category-filter" class="form-select form-select-sm" style="width: auto;" aria-label="Filter destination category">
+                        <option value="ALL" th:text="#{explore.allCategories}">All Categories</option>
+                        <option th:each="cat : ${destinationCategories}"
+                                th:value="${cat.name()}"
+                                th:text="${cat.getLocalizedLabel(currentLang)}">Category</option>
+                    </select>
+                    <button type="button" id="ex-load-stays-btn" class="btn btn-outline-navy btn-sm">
+                        <i class="bi bi-building me-1" aria-hidden="true"></i>
+                        <span th:text="#{explore.showNearbyStays}">Load Nearby Stays on Map</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Interactive Map -->
+                <div class="col-lg-5">
+                    <div class="cj-card p-3 sticky-lg-top" style="top: 84px;">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h3 class="h6 fw-bold mb-0" th:text="#{explore.mapTitle}">Hospital, Destinations &amp; Stays Map</h3>
+                            <span class="small text-muted" id="ex-selected-count">0 selected</span>
+                        </div>
+                        <div id="explore-map" class="rounded border bg-light" style="height: 360px; width: 100%;" th:attr="aria-label=#{explore.mapTitle}"></div>
+                        <div id="ex-route-box" class="alert alert-light border small mt-2 mb-0">
+                            <span th:text="#{explore.routeHint}">Click "Route from Hospital" on any destination card to check live Geoapify driving distance &amp; duration (if enabled).</span>
+                        </div>
+                        <div class="small text-muted mt-2">
+                            Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener noreferrer">Geoapify</a>
+                            &middot; &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Destination Cards -->
+                <div class="col-lg-7">
+                    <div id="ex-destinations-grid" class="row g-3">
+                        <div class="col-md-6" th:each="d : ${destinations}">
+                            <div class="cj-card cj-card-hover h-100 overflow-hidden d-flex flex-column ex-dest-card"
+                                 th:attr="data-slug=${d.slug}, data-lat=${d.latitude}, data-lon=${d.longitude}, data-name=${d.name}, data-nearby=${d.nearbyExcursion}, data-category=${d.categoryCode}">
+                                <img th:src="@{${d.imagePath}}" th:alt="${d.name}" class="w-100" style="height: 120px; object-fit: cover;">
+                                <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between">
+                                    <div>
+                                        <div class="d-flex flex-wrap gap-1 mb-2">
+                                            <span class="badge rounded-pill badge-value" th:text="${d.categoryLabel}">Historical</span>
+                                            <span class="badge bg-light text-dark border" th:text="${d.cityName}">New Delhi</span>
+                                            <span th:if="${d.matchesGateway}" class="badge bg-success-subtle text-success-emphasis" th:text="#{explore.nearHubTag}">Near Hospital Hub</span>
+                                        </div>
+                                        <h3 class="h6 fw-bold mb-1" th:text="${d.name}">India Gate</h3>
+                                        <p class="small text-muted mb-2" th:text="${d.summary}">Summary</p>
+                                    </div>
+                                    <div class="d-flex flex-wrap gap-2 pt-2 border-top">
+                                        <button type="button"
+                                                class="btn btn-primary btn-sm flex-grow-1 ex-toggle-dest-btn"
+                                                th:attr="data-slug=${d.slug}"
+                                                th:text="#{explore.addToPlan}">Add to Plan</button>
+                                        <button type="button"
+                                                class="btn btn-outline-navy btn-sm ex-route-btn"
+                                                th:attr="data-lat=${d.latitude}, data-lon=${d.longitude}, data-name=${d.name}"
+                                                th:text="#{explore.routeFromHospital}">Route from Hospital</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Travel Budget Calculator (Alternating Ice) -->
+    <section class="cj-section-ice py-5" id="explore-budget-section">
+        <div class="container">
+            <div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3 mb-4">
+                <div>
+                    <span class="badge rounded-pill badge-premium mb-2" th:text="#{explore.budgetBadge}">Indicative Travel Budget</span>
+                    <h2 class="h3 fw-bold mb-1" th:text="#{explore.budgetTitle}">Travel &amp; Tourism Budget Calculator</h2>
+                    <p class="small text-muted mb-0" th:text="${initialBudget.medicalSeparationNote}">
+                        Travel &amp; tourism budget only. Completely separate from hospital and clinical treatment fees.
+                    </p>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <label for="ex-currency-select" class="small fw-semibold mb-0" th:text="#{currency.label}">Currency</label>
+                    <select id="ex-currency-select" class="form-select form-select-sm" style="width: auto;">
+                        <option th:each="cur : ${budgetCurrencies}"
+                                th:value="${cur}"
+                                th:text="${cur}"
+                                th:selected="${cur == selectedBudgetCurrency}">USD</option>
+                    </select>
+                    <label for="ex-accom-tier" class="small fw-semibold mb-0 ms-2" th:text="#{explore.accomTierLabel}">Accommodation</label>
+                    <select id="ex-accom-tier" class="form-select form-select-sm" style="width: auto;">
+                        <option th:each="t : ${travelTiers}"
+                                th:value="${t.name()}"
+                                th:text="${t.getLocalizedLabel(currentLang)}"
+                                th:selected="${t.name() == 'STANDARD'}">Standard</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 3 Tier Cards: Budget / Standard / Premium -->
+            <div class="row g-3 mb-4" id="ex-tier-cards">
+                <div class="col-md-4" th:each="tier : ${initialBudget.tierComparisons}">
+                    <button type="button"
+                            class="cj-card cj-card-hover p-3 w-100 text-start border-2 ex-tier-btn"
+                            th:classappend="${tier.tierCode == 'STANDARD' ? 'border-primary' : ''}"
+                            th:attr="data-tier=${tier.tierCode}">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-bold" th:text="${tier.tierLabel}">Standard Travel</span>
+                            <span class="badge rounded-pill"
+                                  th:classappend="${tier.tierCode == 'PREMIUM' ? 'badge-premium' : (tier.tierCode == 'STANDARD' ? 'badge-standard' : 'badge-value')}"
+                                  th:text="${tier.tierCode}">STANDARD</span>
+                        </div>
+                        <div class="fs-5 fw-bold text-primary ex-tier-conv" th:text="${tier.formattedRangeConverted}">USD 400 – 700</div>
+                        <div class="small text-muted ex-tier-inr" th:text="${tier.formattedRangeInr}">INR 35,000 – 55,000</div>
+                    </button>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Totals + Chart.js -->
+                <div class="col-lg-4 d-grid gap-3 align-content-start">
+                    <div class="cj-card p-4">
+                        <div class="small text-muted" th:text="#{explore.totalEstimated}">Total Estimated Tourism Cost</div>
+                        <div class="fs-3 fw-bold text-primary mt-1" id="ex-total-conv" th:text="${initialBudget.totalRangeConverted}">USD 0</div>
+                        <div class="small text-muted mb-3" id="ex-total-inr" th:text="${initialBudget.totalRangeInr}">INR 0</div>
+
+                        <div class="row g-2 small border-top pt-3">
+                            <div class="col-6">
+                                <div class="text-muted" th:text="#{explore.perPersonEstimated}">Per Person</div>
+                                <div class="fw-bold" id="ex-per-person-conv" th:text="${initialBudget.perPersonRangeConverted}">USD 0</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-muted" th:text="#{explore.dailyEstimated}">Daily Average</div>
+                                <div class="fw-bold" id="ex-daily-conv" th:text="${initialBudget.dailyRangeConverted}">USD 0</div>
+                            </div>
+                        </div>
+
+                        <div class="small text-muted mt-3 pt-2 border-top">
+                            <div>Rates updated: <span th:text="${ratesUpdatedAtDisplay}">2026-12-05</span></div>
+                            <div id="ex-disclaimer-text" th:text="${initialBudget.indicativeDisclaimer}">Indicative estimates only.</div>
+                        </div>
+                    </div>
+
+                    <div class="cj-card p-4">
+                        <h3 class="h6 fw-bold mb-3" th:text="#{explore.chartTitle}">Category Breakdown</h3>
+                        <canvas id="ex-budget-chart" height="220"></canvas>
+                    </div>
+                </div>
+
+                <!-- 8 Editable Cost Categories -->
+                <div class="col-lg-8">
+                    <div class="cj-card p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h3 class="h6 fw-bold mb-0" th:text="#{explore.editableCategoriesTitle}">Editable 8-Category Breakdown (INR)</h3>
+                            <button type="button" id="ex-reset-overrides-btn" class="btn btn-outline-navy btn-sm" th:text="#{explore.resetDefaults}">
+                                Reset Defaults
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0">
+                                <thead>
+                                <tr>
+                                    <th th:text="#{explore.colCategory}">Category</th>
+                                    <th th:text="#{explore.colMinInr}">Min (INR)</th>
+                                    <th th:text="#{explore.colMaxInr}">Max (INR)</th>
+                                    <th th:text="#{explore.colConvertedRange}">Converted Estimate</th>
+                                </tr>
+                                </thead>
+                                <tbody id="ex-breakdown-body">
+                                <tr th:each="line : ${initialBudget.breakdown}">
+                                    <td>
+                                        <div class="fw-semibold small" th:text="${line.label}">Accommodation</div>
+                                        <div class="small text-muted" th:text="${line.assumptionNote}">Assumptions</div>
+                                    </td>
+                                    <td>
+                                        <input type="number" min="0" step="100"
+                                               class="form-control form-control-sm ex-ov-min"
+                                               th:attr="data-key=${line.key}"
+                                               th:value="${line.minInr}"
+                                               style="width: 110px;">
+                                    </td>
+                                    <td>
+                                        <input type="number" min="0" step="100"
+                                               class="form-control form-control-sm ex-ov-max"
+                                               th:attr="data-key=${line.key}"
+                                               th:value="${line.maxInr}"
+                                               style="width: 110px;">
+                                    </td>
+                                    <td class="small fw-semibold text-primary text-nowrap" th:text="${line.formattedRangeConverted}">USD 0</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Day-Wise Medical-Aware Itinerary Builder -->
+    <section class="py-5" id="explore-itinerary-section">
+        <div class="container">
+            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 mb-3">
+                <div>
+                    <h2 class="h4 fw-bold mb-1" th:text="#{explore.itineraryTitle}">Flexible Day-Wise Itinerary Builder</h2>
+                    <p class="small text-muted mb-0" th:text="#{explore.itinerarySub}">
+                        Illustrative schedule respecting medical treatment dates. Add, remove, or reorder days—sightseeing is never scheduled on treatment days.
+                    </p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" id="ex-generate-itinerary-btn" class="btn btn-outline-navy btn-sm" th:text="#{explore.regenerateItinerary}">
+                        Auto-Build from Selection
+                    </button>
+                    <button type="button" id="ex-add-day-btn" class="btn btn-primary btn-sm" th:text="#{explore.addDay}">
+                        + Add Day
+                    </button>
+                </div>
+            </div>
+
+            <div id="ex-itinerary-list" class="d-grid gap-3"></div>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/cookie-notice :: cookieNotice}"></div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script th:src="@{/js/explore-india.js}"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80" role="img" aria-label="Specialty Medical Program">
+  <rect width="120" height="80" rx="14" fill="#E0F2FE"/>
+  <circle cx="60" cy="40" r="24" fill="#FFFFFF" stroke="#172554" stroke-width="3"/>
+  <rect x="55" y="25" width="10" height="30" rx="3" fill="#2563EB"/>
+  <rect x="45" y="35" width="30" height="10" rx="3" fill="#2563EB"/>
+  <circle cx="84" cy="20" r="6" fill="#C5A46D"/>
+</svg>

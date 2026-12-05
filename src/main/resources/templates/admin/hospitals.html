@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" dir="ltr">
+<head th:replace="~{fragments/head :: head('Hospitals Management')}"></head>
+<body class="d-flex flex-column flex-lg-row min-vh-100">
+
+<div th:replace="~{fragments/admin-sidebar :: sidebar('hospitals')}"></div>
+
+<main class="flex-grow-1 cj-admin-main p-4 p-lg-5">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Hospitals Management</h1>
+            <p class="small text-muted mb-0">Add, edit, toggle Draft/Published, or bulk import hospitals. Categories are auto-calculated.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a th:href="@{/admin/map}" class="btn btn-outline-navy btn-sm">
+                <i class="bi bi-geo-alt-fill me-1"></i>Map Dashboard
+            </a>
+            <a th:href="@{/admin/hospitals/import}" class="btn btn-outline-navy btn-sm">
+                <i class="bi bi-file-earmark-spreadsheet me-1"></i>Bulk CSV Import
+            </a>
+            <a th:href="@{/admin/hospitals/new}" class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-lg me-1"></i>Add Hospital (9-Step Wizard)
+            </a>
+        </div>
+    </div>
+
+    <div th:if="${hospitalMessage}" class="alert cj-alert-success p-3 mb-4" role="status" th:text="${hospitalMessage}">Saved</div>
+
+    <!-- Search -->
+    <div class="cj-card p-3 mb-4">
+        <form th:action="@{/admin/hospitals}" method="get" class="row g-2 align-items-center">
+            <div class="col-md-8">
+                <label for="h-search" class="visually-hidden">Search hospitals</label>
+                <input id="h-search" name="q" type="text" class="form-control form-control-sm" placeholder="Search by hospital name or city..." th:value="${q}">
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Search</button>
+                <a th:href="@{/admin/hospitals}" class="btn btn-outline-navy btn-sm">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- List -->
+    <div class="cj-card p-3">
+        <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom small text-muted" th:if="${hospitalPage != null}">
+            <span>Showing <strong th:text="${#lists.size(hospitals)}">0</strong> of <strong th:text="${hospitalPage.totalElements}">0</strong> hospitals</span>
+            <span th:if="${hospitalPage.totalPages > 1}">Page <span th:text="${hospitalPage.number + 1}">1</span> of <span th:text="${hospitalPage.totalPages}">1</span></span>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Hospital</th>
+                    <th>City</th>
+                    <th>Auto Category</th>
+                    <th>Rating / Beds</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(hospitals)}">
+                    <td colspan="6" class="text-center text-muted py-4">No hospitals found.</td>
+                </tr>
+                <tr th:each="h : ${hospitals}">
+                    <td>
+                        <div class="fw-semibold" th:text="${h.name}">Hospital</div>
+                        <span th:if="${h.sampleData}" class="badge bg-warning text-dark mt-1">
+                            SAMPLE DATA — replace with verified hospital
+                        </span>
+                    </td>
+                    <td class="small" th:text="${h.city.name}">Delhi</td>
+                    <td>
+                        <span class="badge rounded-pill"
+                              th:classappend="${h.category.name() == 'PREMIUM' ? 'badge-premium' : (h.category.name() == 'STANDARD' ? 'badge-standard' : 'badge-value')}"
+                              th:text="${h.category.label}">Premium</span>
+                    </td>
+                    <td class="small" th:text="${h.rating + ' ★ · ' + h.beds + ' beds'}">4.8 · 500 beds</td>
+                    <td>
+                        <form th:action="@{/admin/hospitals/{id}/toggle-status(id=${h.id})}" method="post" class="d-inline">
+                            <button type="submit"
+                                    class="btn btn-sm"
+                                    th:classappend="${h.status.name() == 'PUBLISHED' ? 'btn-success' : 'btn-outline-secondary'}"
+                                    th:text="${h.status.name()}">PUBLISHED</button>
+                        </form>
+                    </td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <a class="btn btn-outline-navy btn-sm" th:href="@{/admin/hospitals/{id}/edit(id=${h.id})}">Edit</a>
+                            <form th:action="@{/admin/hospitals/{id}/delete(id=${h.id})}"
+                                  method="post"
+                                  onsubmit="return confirm('Delete this hospital permanently?');">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <nav th:if="${hospitalPage != null and hospitalPage.totalPages > 1}" aria-label="Hospitals pagination" class="d-flex justify-content-end pt-3 mt-3 border-top">
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item" th:classappend="${hospitalPage.first ? 'disabled' : ''}">
+                    <a class="page-link" th:href="@{/admin/hospitals(page=${hospitalPage.number - 1}, size=${hospitalPage.size}, q=${q})}">Previous</a>
+                </li>
+                <li class="page-item"
+                    th:each="p : ${#numbers.sequence(0, hospitalPage.totalPages - 1)}"
+                    th:classappend="${p == hospitalPage.number ? 'active' : ''}">
+                    <a class="page-link" th:text="${p + 1}" th:href="@{/admin/hospitals(page=${p}, size=${hospitalPage.size}, q=${q})}">1</a>
+                </li>
+                <li class="page-item" th:classappend="${hospitalPage.last ? 'disabled' : ''}">
+                    <a class="page-link" th:href="@{/admin/hospitals(page=${hospitalPage.number + 1}, size=${hospitalPage.size}, q=${q})}">Next</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</main>
+
+</body>
+</html>

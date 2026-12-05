@@ -1,0 +1,430 @@
+/* ==========================================================================
+   CareJourney India — Design System & Bootstrap 5 Theme Overrides
+   Exact Palette:
+     --navy:     #172554
+     --royal:    #2563EB
+     --ice:      #E0F2FE
+     --offwhite: #F8FAFC
+     --gold:     #C5A46D  (accents, stars, badges, dividers, highlighted price col)
+   ========================================================================== */
+
+:root {
+  --navy: #172554;
+  --royal: #2563EB;
+  --ice: #E0F2FE;
+  --offwhite: #F8FAFC;
+  --gold: #C5A46D;
+
+  --cj-success-bg: #ECFDF5;
+  --cj-success-text: #065F46;
+  --cj-error-bg: #FEF2F2;
+  --cj-error-text: #991B1B;
+
+  /* Bootstrap 5 Variable Overrides */
+  --bs-body-bg: var(--offwhite);
+  --bs-body-color: var(--navy);
+  --bs-primary: var(--royal);
+  --bs-primary-rgb: 37, 99, 235;
+  --bs-secondary: var(--navy);
+  --bs-link-color: var(--royal);
+  --bs-link-hover-color: #1D4ED8;
+  --bs-border-color: var(--ice);
+  --bs-font-sans-serif: 'Plus Jakarta Sans', 'Noto Sans Arabic', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+html,
+body {
+  background-color: var(--offwhite);
+  color: var(--navy);
+  font-family: var(--bs-font-sans-serif);
+}
+
+/* Visible keyboard focus for accessibility */
+:focus-visible {
+  outline: 2px solid var(--royal);
+  outline-offset: 2px;
+}
+
+/* Keep prose line length comfortable */
+.cj-prose {
+  max-width: 75ch;
+}
+
+/* Navy surfaces: Header, Navbar, Hero, Footer */
+body > header {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+}
+
+.cj-site-header {
+  transition: box-shadow 0.2s ease;
+}
+
+.cj-site-header.is-scrolled {
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.22);
+}
+
+.cj-topbar {
+  background-color: #0F1A3D;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 0.78rem;
+}
+
+.cj-topbar-trust {
+  white-space: nowrap;
+}
+
+.cj-util-btn {
+  color: rgba(255, 255, 255, 0.92);
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+  font-size: 0.76rem;
+  padding: 0.2rem 0.65rem;
+  line-height: 1.35;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.cj-util-btn:hover,
+.cj-util-btn:focus-visible,
+.cj-util-btn[aria-expanded="true"] {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(197, 164, 109, 0.55);
+  color: #ffffff;
+}
+
+.cj-util-menu,
+.cj-nav-dropdown {
+  font-size: 0.875rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--ice);
+  padding: 0.35rem;
+}
+
+.cj-util-menu .dropdown-item,
+.cj-nav-dropdown .dropdown-item {
+  border-radius: 0.5rem;
+  padding: 0.42rem 0.75rem;
+  color: var(--navy);
+}
+
+.cj-util-menu .dropdown-item.active,
+.cj-nav-dropdown .dropdown-item.active {
+  background-color: var(--ice);
+  color: var(--navy);
+  font-weight: 600;
+}
+
+.cj-navbar {
+  background-color: rgba(23, 37, 84, 0.97);
+  backdrop-filter: blur(10px);
+  color: #ffffff;
+}
+
+.cj-hero,
+.cj-footer {
+  background-color: var(--navy);
+  color: #ffffff;
+}
+
+.cj-brand-mark {
+  width: 38px;
+  height: 38px;
+  background: linear-gradient(135deg, var(--royal) 0%, #1D4ED8 100%);
+  border: 1px solid rgba(197, 164, 109, 0.55);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+}
+
+.cj-brand-name {
+  font-size: 1.05rem;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+}
+
+.cj-brand-sub {
+  font-size: 0.7rem;
+  color: rgba(224, 242, 254, 0.78);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.cj-navbar .nav-link {
+  position: relative;
+  color: rgba(255, 255, 255, 0.88);
+  font-weight: 500;
+  font-size: 0.92rem;
+  white-space: nowrap;
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.72rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.cj-navbar .nav-link:hover,
+.cj-navbar .nav-link:focus-visible,
+.cj-navbar .nav-link.active {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.11);
+}
+
+@media (min-width: 992px) {
+  .cj-navbar .nav-link.active::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0.72rem;
+    bottom: 0.2rem;
+    height: 2px;
+    border-radius: 9999px;
+    background-color: var(--gold);
+  }
+}
+
+.cj-cta-btn {
+  border-radius: 0.65rem;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.32);
+  white-space: nowrap;
+}
+
+@media (max-width: 991.98px) {
+  .cj-navbar .navbar-collapse {
+    margin-top: 0.65rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+}
+
+/* Alternating ice section */
+.cj-section-ice {
+  background-color: var(--ice);
+  color: var(--navy);
+}
+
+/* Cards: white surface with ice-colored border */
+.cj-card {
+  background-color: #ffffff;
+  border: 1px solid var(--ice);
+  color: var(--navy);
+  border-radius: 0.875rem;
+}
+
+/* Primary Buttons: royal background, white text */
+.btn-primary {
+  --bs-btn-bg: var(--royal);
+  --bs-btn-border-color: var(--royal);
+  --bs-btn-color: #ffffff;
+  --bs-btn-hover-bg: #1D4ED8;
+  --bs-btn-hover-border-color: #1D4ED8;
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-active-bg: #1E40AF;
+  --bs-btn-active-border-color: #1E40AF;
+  font-weight: 600;
+}
+
+/* Secondary Buttons: navy outline, transparent background */
+.btn-outline-navy {
+  color: var(--navy);
+  border: 1px solid var(--navy);
+  background-color: transparent;
+  font-weight: 600;
+}
+
+.btn-outline-navy:hover,
+.btn-outline-navy:focus-visible {
+  background-color: var(--ice);
+  color: var(--navy);
+  border-color: var(--navy);
+}
+
+.btn-outline-light-hero {
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background-color: transparent;
+  font-weight: 600;
+}
+
+.btn-outline-light-hero:hover,
+.btn-outline-light-hero:focus-visible {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border-color: #ffffff;
+}
+
+/* Gold Accents (icons, stars, dividers, highlighted price column ONLY — never body text) */
+.cj-gold-icon {
+  color: var(--gold);
+}
+
+.cj-gold-divider {
+  border-color: var(--gold);
+  opacity: 0.65;
+}
+
+.cj-footer-admin-link {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.85em;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.cj-footer-admin-link:hover,
+.cj-footer-admin-link:focus-visible {
+  color: var(--gold);
+}
+
+.cj-footer-admin-link:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
+.cj-price-highlight {
+  background-color: rgba(197, 164, 109, 0.16) !important;
+  border-inline: 2px solid var(--gold);
+}
+
+/* Auto-assigned Hospital Category Badges */
+.badge-premium {
+  background-color: var(--gold);
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.badge-standard {
+  background-color: var(--royal);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.badge-value {
+  background-color: var(--ice);
+  color: var(--navy);
+  font-weight: 600;
+}
+
+/* Feedback States */
+.cj-alert-success {
+  background-color: var(--cj-success-bg);
+  color: var(--cj-success-text);
+  border: 1px solid #A7F3D0;
+}
+
+.cj-alert-error {
+  background-color: var(--cj-error-bg);
+  color: var(--cj-error-text);
+  border: 1px solid #FECACA;
+}
+
+/* Admin Layout (navy sidebar + offwhite content) */
+.cj-admin-sidebar {
+  background-color: var(--navy);
+  color: #ffffff;
+  min-height: 100vh;
+}
+
+@media (max-width: 991.98px) {
+  .cj-admin-sidebar {
+    width: 100% !important;
+    min-height: auto;
+  }
+}
+
+.cj-admin-main {
+  background-color: var(--offwhite);
+  color: var(--navy);
+}
+
+/* Floating WhatsApp Button */
+.cj-whatsapp-float {
+  position: fixed;
+  bottom: 1.25rem;
+  inset-inline-end: 1.25rem;
+  z-index: 1030;
+  background-color: #16A34A;
+  color: #ffffff;
+  border-radius: 9999px;
+  padding: 0.75rem 1.15rem;
+  font-weight: 600;
+  box-shadow: 0 8px 20px rgba(23, 37, 84, 0.22);
+  text-decoration: none;
+}
+
+.cj-whatsapp-float:hover {
+  background-color: #15803D;
+  color: #ffffff;
+}
+
+/* Polished Cards, Focus & Stepper Extensions */
+.cj-card {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.cj-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(23, 37, 84, 0.08);
+  border-color: #BAE6FD;
+}
+
+:focus-visible {
+  outline: 3px solid var(--royal);
+  outline-offset: 2px;
+}
+
+.cj-hero {
+  background: linear-gradient(135deg, #172554 0%, #1E3A8A 62%, #172554 100%);
+}
+
+.cj-treatment-thumb {
+  width: 72px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 0.65rem;
+}
+
+.cj-stepper {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+
+.cj-step-item {
+  border: 1px solid var(--ice);
+  border-radius: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  background-color: #ffffff;
+  color: var(--navy);
+  font-size: 0.875rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.cj-step-item.is-active {
+  border-color: var(--royal);
+  background-color: rgba(224, 242, 254, 0.55);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+}
+
+.cj-step-item.is-complete {
+  border-color: #A7F3D0;
+  background-color: #ECFDF5;
+  color: #065F46;
+}
+
+@media (max-width: 767.98px) {
+  .cj-stepper {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Respect user motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

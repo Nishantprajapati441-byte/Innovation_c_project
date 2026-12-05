@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="locationPicker" id="admin-location-picker" class="card border bg-light p-3 p-md-4 mt-2">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <div>
+            <h3 class="h6 fw-bold mb-0">Hospital Map Location Picker</h3>
+            <div class="small text-muted">Search via Geoapify or enter/adjust GPS coordinates manually.</div>
+        </div>
+        <button id="lp-clear-btn" type="button" class="btn btn-sm btn-outline-secondary">Clear / Reset Location</button>
+    </div>
+
+    <div class="input-group input-group-sm mt-2">
+        <label for="lp-search-input" class="visually-hidden">Search hospital address</label>
+        <input id="lp-search-input"
+               type="search"
+               class="form-control"
+               placeholder="Search street, landmark, hospital name, and city..."
+               autocomplete="off">
+        <button id="lp-use-address-btn" type="button" class="btn btn-outline-secondary">Search Full Address</button>
+        <button id="lp-search-btn" type="button" class="btn btn-primary">Search</button>
+    </div>
+
+    <div id="lp-loading" class="small text-muted mt-2 d-none" role="status" aria-live="polite">
+        <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+        Searching location...
+    </div>
+
+    <div id="lp-feedback" class="alert py-2 px-3 small mt-2 mb-0 d-none" role="status" aria-live="polite"></div>
+
+    <div id="lp-unsynced-warn" class="alert alert-warning py-2 px-3 small mt-2 mb-0 d-none" role="alert">
+        Address text changed without selecting a location suggestion. Click <strong>Search</strong> and select a result, adjust coordinates manually, or leave coordinates blank.
+    </div>
+
+    <div id="lp-results" class="list-group mt-2 d-none" aria-label="Geoapify location search results"></div>
+
+    <div class="row g-2 mt-2">
+        <div class="col-12">
+            <label for="w-formatted-address" class="form-label small fw-semibold mb-1">Formatted Address</label>
+            <input id="w-formatted-address"
+                   type="text"
+                   class="form-control form-control-sm"
+                   th:field="*{formattedAddress}"
+                   placeholder="Verified formatted address from Geoapify (optional)">
+        </div>
+        <div class="col-sm-6">
+            <label for="w-latitude" class="form-label small fw-semibold mb-1">Latitude (-90 to 90)</label>
+            <input id="w-latitude"
+                   type="number"
+                   step="0.0000001"
+                   min="-90"
+                   max="90"
+                   class="form-control form-control-sm"
+                   th:field="*{latitude}"
+                   placeholder="e.g. 28.5401234">
+            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('latitude')}" th:errors="*{latitude}">Invalid latitude</div>
+        </div>
+        <div class="col-sm-6">
+            <label for="w-longitude" class="form-label small fw-semibold mb-1">Longitude (-180 to 180)</label>
+            <input id="w-longitude"
+                   type="number"
+                   step="0.0000001"
+                   min="-180"
+                   max="180"
+                   class="form-control form-control-sm"
+                   th:field="*{longitude}"
+                   placeholder="e.g. 77.2839876">
+            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('longitude')}" th:errors="*{longitude}">Invalid longitude</div>
+        </div>
+    </div>
+
+    <div id="lp-map" class="rounded border bg-white mt-3" style="height: 260px; width: 100%;" aria-label="Hospital map preview"></div>
+    <div id="lp-map-hint" class="form-text mt-1">
+        Select a search result, click on the map, or drag the pin to fine-tune coordinates manually.
+    </div>
+    <div class="small text-muted mt-1">
+        Search powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener noreferrer">Geoapify</a>
+        &middot; Map data <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">&copy; OpenStreetMap contributors</a>
+    </div>
+</div>
+</body>
+</html>

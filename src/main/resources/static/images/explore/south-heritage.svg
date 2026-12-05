@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-label="South India Coastal Heritage">
+  <rect width="320" height="180" fill="#E0F2FE"/>
+  <rect y="136" width="320" height="44" fill="#2563EB" opacity="0.35"/>
+  <polygon points="104,136 124,62 152,62 172,136" fill="#C5A46D" stroke="#172554" stroke-width="2.5"/>
+  <polygon points="184,136 200,82 222,82 238,136" fill="#FFFFFF" stroke="#172554" stroke-width="2.5"/>
+  <circle cx="72" cy="48" r="16" fill="#C5A46D"/>
+</svg>

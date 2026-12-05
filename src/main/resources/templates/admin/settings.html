@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" dir="ltr">
+<head th:replace="~{fragments/head :: head('Admin Settings')}"></head>
+<body class="d-flex flex-column flex-lg-row min-vh-100">
+
+<div th:replace="~{fragments/admin-sidebar :: sidebar('settings')}"></div>
+
+<main class="flex-grow-1 cj-admin-main p-4 p-lg-5">
+    <h1 class="h3 fw-bold mb-4">Settings &amp; Security</h1>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="cj-card p-4 h-100">
+                <h2 class="h5 fw-bold mb-3">Change Admin Password</h2>
+                <div th:if="${passwordError}" class="alert cj-alert-error small p-3 mb-3" th:text="${passwordError}">Error</div>
+                <div th:if="${passwordSuccess}" class="alert cj-alert-success small p-3 mb-3" th:text="${passwordSuccess}">Success</div>
+
+                <form th:action="@{/admin/settings/password}" method="post" class="d-grid gap-3">
+                    <div>
+                        <label for="curr-pw" class="form-label small fw-semibold">Current Password</label>
+                        <input id="curr-pw" name="currentPassword" type="password" class="form-control" required>
+                    </div>
+                    <div>
+                        <label for="new-pw" class="form-label small fw-semibold">New Password (min 8 chars)</label>
+                        <input id="new-pw" name="newPassword" type="password" minlength="8" class="form-control" required>
+                    </div>
+                    <div>
+                        <label for="conf-pw" class="form-label small fw-semibold">Confirm New Password</label>
+                        <input id="conf-pw" name="confirmPassword" type="password" minlength="8" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Update Password</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="cj-card p-4 h-100">
+                <h2 class="h5 fw-bold mb-3">Site WhatsApp &amp; Contact Details</h2>
+                <div th:if="${contactError}" class="alert cj-alert-error small p-3 mb-3" role="alert" th:text="${contactError}">Error</div>
+                <div th:if="${contactSuccess}" class="alert cj-alert-success small p-3 mb-3" role="status" th:text="${contactSuccess}">Updated</div>
+
+                <form th:action="@{/admin/settings/contact}" method="post" class="d-grid gap-3">
+                    <div>
+                        <label for="wa-num" class="form-label small fw-semibold">24/7 WhatsApp Number</label>
+                        <input id="wa-num" name="whatsappNumber" type="text" class="form-control" th:value="${setting.whatsappNumber}" required>
+                    </div>
+                    <div>
+                        <label for="sup-email" class="form-label small fw-semibold">Support Email</label>
+                        <input id="sup-email" name="supportEmail" type="email" class="form-control" th:value="${setting.supportEmail}" required>
+                    </div>
+                    <div>
+                        <label for="sup-phone" class="form-label small fw-semibold">Support Phone</label>
+                        <input id="sup-phone" name="supportPhone" type="text" class="form-control" th:value="${setting.supportPhone}">
+                    </div>
+                    <div>
+                        <label for="off-addr" class="form-label small fw-semibold">Office Address</label>
+                        <input id="off-addr" name="officeAddress" type="text" class="form-control" th:value="${setting.officeAddress}">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save Contact Details</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

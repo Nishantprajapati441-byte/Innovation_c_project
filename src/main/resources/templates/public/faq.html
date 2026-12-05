@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:lang="${currentLang}"
+      th:dir="${isRtl} ? 'rtl' : 'ltr'">
+<head th:replace="~{fragments/head :: head(#{nav.faq})}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+    <section class="cj-hero py-4">
+        <div class="container">
+            <h1 class="h2 fw-bold text-white mb-1" th:text="#{nav.faq}">Frequently Asked Questions</h1>
+        </div>
+    </section>
+
+    <section class="py-5">
+        <div class="container">
+            <div class="cj-card p-4 d-grid gap-4">
+                <div>
+                    <h2 class="h6 fw-bold">How are Premium, Standard, and Value hospital categories assigned?</h2>
+                    <p class="small cj-prose mb-0">Categories are automatically computed from accreditation and ratings: JCI-accredited hospitals are Premium; NABH-accredited hospitals rated 4.5 or higher are Standard; all others are Value.</p>
+                </div>
+                <div>
+                    <h2 class="h6 fw-bold">Are shown prices final?</h2>
+                    <p class="small cj-prose mb-0">Displayed prices in your home currency are indicative estimates using cached exchange rates. Listings marked Sample Data reflect placeholder ranges for illustration; any official hospital fee schedule in INR is determined only after clinical evaluation and coordinated by CareJourney with your explicit consent.</p>
+                </div>
+                <div>
+                    <h2 class="h6 fw-bold">Are my quote enquiries or medical reports sent automatically to hospitals?</h2>
+                    <p class="small cj-prose mb-0">No. All quote forms and uploaded medical reports are submitted exclusively to CareJourney India and stored in private storage accessible only to authorized administrators. Any hospital selection is saved as a preference only, and no personal data or report is ever auto-forwarded.</p>
+                </div>
+                <div>
+                    <h2 class="h6 fw-bold">Can my family member join tours while I recover?</h2>
+                    <p class="small cj-prose mb-0">Yes. Tours are labeled Light, Moderate, or Active, and we offer companion-friendly excursions for accompanying family members.</p>
+                </div>
+                <div>
+                    <h2 class="h6 fw-bold">Are medical outcomes promised or guaranteed?</h2>
+                    <p class="small cj-prose mb-0">No. CareJourney India facilitates hospital discovery and travel logistics only. This site does not provide medical advice, and treatment outcomes depend on clinical evaluation by licensed doctors.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/cookie-notice :: cookieNotice}"></div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

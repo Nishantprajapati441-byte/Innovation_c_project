@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${currentLang}" th:dir="${isRtl} ? 'rtl' : 'ltr'">
+<head th:replace="~{fragments/head :: head(#{audit.pageTitle})}"></head>
+<body class="d-flex flex-column flex-lg-row min-vh-100">
+
+<div th:replace="~{fragments/admin-sidebar :: sidebar('audit')}"></div>
+
+<main class="flex-grow-1 cj-admin-main p-4 p-lg-5">
+    <div class="mb-4">
+        <h1 class="h3 fw-bold mb-1" th:text="#{audit.pageTitle}">Admin Audit Log</h1>
+        <p class="small text-muted mb-0" th:text="#{audit.subtitle}">
+            Immutable trail of tour and patient record edits and deletions. Personal details of deleted patients are never logged.
+        </p>
+    </div>
+
+    <div class="cj-card p-3">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                <tr>
+                    <th th:text="#{audit.colTime}">Time</th>
+                    <th th:text="#{audit.colAdmin}">Admin</th>
+                    <th th:text="#{audit.colAction}">Action</th>
+                    <th th:text="#{audit.colEntity}">Entity</th>
+                    <th th:text="#{audit.colId}">Entity ID</th>
+                    <th th:text="#{audit.colSummary}">Summary</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(logs)}">
+                    <td colspan="6" class="text-center text-muted py-4" th:text="#{audit.empty}">No audit events recorded yet.</td>
+                </tr>
+                <tr th:each="log : ${logs}">
+                    <td class="small text-nowrap" th:text="${#temporals.format(log.time, 'yyyy-MM-dd HH:mm:ss')}">2026-12-04 16:30:00</td>
+                    <td class="small" th:text="${log.adminEmail}">admin@carejourney.in</td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${log.action.name() == 'DELETE' ? 'bg-danger' : (log.action.name() == 'CREATE' ? 'bg-success' : 'badge-standard')}"
+                              th:text="${log.action.name()}">UPDATE</span>
+                    </td>
+                    <td class="small fw-semibold" th:text="${log.entityType}">PatientRequest</td>
+                    <td class="small text-muted" th:text="${log.entityId != null ? '#' + log.entityId : '—'}">#1</td>
+                    <td class="small" th:text="${log.summary}">Summary</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <nav th:if="${auditPage != null and auditPage.totalPages > 1}" aria-label="Audit log pagination" class="d-flex justify-content-between align-items-center pt-3 mt-3 border-top">
+            <div class="small text-muted">
+                Showing <strong th:text="${#lists.size(logs)}">0</strong> of <strong th:text="${auditPage.totalElements}">0</strong> events
+            </div>
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item" th:classappend="${auditPage.first ? 'disabled' : ''}">
+                    <a class="page-link" th:href="@{/admin/audit(page=${auditPage.number - 1}, size=${auditPage.size})}">Previous</a>
+                </li>
+                <li class="page-item"
+                    th:each="p : ${#numbers.sequence(0, auditPage.totalPages - 1)}"
+                    th:classappend="${p == auditPage.number ? 'active' : ''}">
+                    <a class="page-link" th:text="${p + 1}" th:href="@{/admin/audit(page=${p}, size=${auditPage.size})}">1</a>
+                </li>
+                <li class="page-item" th:classappend="${auditPage.last ? 'disabled' : ''}">
+                    <a class="page-link" th:href="@{/admin/audit(page=${auditPage.number + 1}, size=${auditPage.size})}">Next</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="navbar">
+    <div class="cj-site-header">
+    <!-- Slim Trust & Global Preferences Strip -->
+    <div class="cj-topbar border-bottom border-light border-opacity-10">
+        <div class="container py-1 d-flex flex-wrap align-items-center justify-content-between gap-2 small">
+            <div class="d-none d-md-flex align-items-center gap-3 cj-topbar-trust">
+                <span class="d-inline-flex align-items-center gap-1">
+                    <i class="bi bi-shield-check cj-gold-icon" aria-hidden="true"></i>
+                    <span th:text="#{nav.topVerified}">NABH &amp; JCI Verified Network</span>
+                </span>
+                <span class="opacity-50" aria-hidden="true">•</span>
+                <span class="d-inline-flex align-items-center gap-1">
+                    <i class="bi bi-lock-fill cj-gold-icon" aria-hidden="true"></i>
+                    <span th:text="#{nav.topPrivate}">Centralized Private Enquiries</span>
+                </span>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center justify-content-between justify-content-md-end gap-2 flex-grow-1 flex-md-grow-0 ms-md-auto">
+                <!-- Region Switcher -->
+                <div class="dropdown">
+                    <button class="btn cj-util-btn dropdown-toggle d-inline-flex align-items-center gap-1"
+                            type="button"
+                            id="header-region-btn"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                            th:attr="aria-label=#{region.label}">
+                        <i class="bi bi-geo-alt cj-gold-icon" aria-hidden="true"></i>
+                        <span class="opacity-75 d-none d-sm-inline" th:text="#{region.label} + ':'">Region:</span>
+                        <span class="fw-semibold" th:text="#{'region.' + ${activeRegion.code}}">USA / UK</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end cj-util-menu shadow-sm" aria-labelledby="header-region-btn">
+                        <li>
+                            <a class="dropdown-item d-flex align-items-center justify-content-between gap-3"
+                               th:classappend="${activeRegion.code == 'africa' ? ' active' : ''}"
+                               th:href="@{/preferences/region(region='africa', redirect=${currentPath})}">
+                                <span th:text="#{region.africa}">Africa</span>
+                                <i th:if="${activeRegion.code == 'africa'}" class="bi bi-check2" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item d-flex align-items-center justify-content-between gap-3"
+                               th:classappend="${activeRegion.code == 'middle_east' ? ' active' : ''}"
+                               th:href="@{/preferences/region(region='middle_east', redirect=${currentPath})}">
+                                <span th:text="#{region.middle_east}">Middle East</span>
+                                <i th:if="${activeRegion.code == 'middle_east'}" class="bi bi-check2" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item d-flex align-items-center justify-content-between gap-3"
+                               th:classappend="${activeRegion.code == 'west' ? ' active' : ''}"
+                               th:href="@{/preferences/region(region='west', redirect=${currentPath})}">
+                                <span th:text="#{region.west}">USA / UK</span>
+                                <i th:if="${activeRegion.code == 'west'}" class="bi bi-check2" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item d-flex align-items-center justify-content-between gap-3"
+                               th:classappend="${activeRegion.code == 'south_asia' ? ' active' : ''}"
+                               th:href="@{/preferences/region(region='south_asia', redirect=${currentPath})}">
+                                <span th:text="#{region.south_asia}">India's neighbours</span>
+                                <i th:if="${activeRegion.code == 'south_asia'}" class="bi bi-check2" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item d-flex align-items-center justify-content-between gap-3"
+                               th:classappend="${activeRegion.code == 'other' ? ' active' : ''}"
+                               th:href="@{/preferences/region(region='other', redirect=${currentPath})}">
+                                <span th:text="#{region.other}">Other</span>
+                                <i th:if="${activeRegion.code == 'other'}" class="bi bi-check2" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Currency Switcher -->
+                <div class="dropdown">
+                    <button class="btn cj-util-btn dropdown-toggle d-inline-flex align-items-center gap-1"
+                            type="button"
+                            id="header-currency-btn"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                            th:attr="aria-label=#{currency.label}">
+                        <i class="bi bi-currency-exchange cj-gold-icon" aria-hidden="true"></i>
+                        <span class="fw-semibold" th:text="${activeCurrency}">USD</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end cj-util-menu shadow-sm" aria-labelledby="header-currency-btn">
+                        <li th:each="curr : ${availableCurrencies}">
+                            <a class="dropdown-item d-flex align-items-center justify-content-between gap-3"
+                               th:classappend="${activeCurrency == curr ? ' active' : ''}"
+                               th:href="@{/preferences/currency(currency=${curr}, redirect=${currentPath})}">
+                                <span th:text="${curr}">USD</span>
+                                <i th:if="${activeCurrency == curr}" class="bi bi-check2" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Language Switcher -->
+                <div class="dropdown">
+                    <button class="btn cj-util-btn dropdown-toggle d-inline-flex align-items-center gap-1"
+                            type="button"
+                            id="header-lang-btn"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                            th:attr="aria-label=#{nav.language}">
+                        <i class="bi bi-globe2 cj-gold-icon" aria-hidden="true"></i>
+                        <span class="text-uppercase fw-semibold" th:text="${currentLang}">en</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end cj-util-menu shadow-sm" aria-labelledby="header-lang-btn">
+                        <li>
+                            <a class="dropdown-item d-flex align-items-center justify-content-between gap-3"
+                               th:classappend="${currentLang == 'en' ? ' active' : ''}"
+                               th:href="@{${currentPath}(lang='en')}">
+                                <span>English</span>
+                                <i th:if="${currentLang == 'en'}" class="bi bi-check2" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item d-flex align-items-center justify-content-between gap-3"
+                               th:classappend="${currentLang == 'fr' ? ' active' : ''}"
+                               th:href="@{${currentPath}(lang='fr')}">
+                                <span>Français</span>
+                                <i th:if="${currentLang == 'fr'}" class="bi bi-check2" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item d-flex align-items-center justify-content-between gap-3"
+                               th:classappend="${currentLang == 'ar' ? ' active' : ''}"
+                               th:href="@{${currentPath}(lang='ar')}">
+                                <span>العربية (RTL)</span>
+                                <i th:if="${currentLang == 'ar'}" class="bi bi-check2" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark cj-navbar border-bottom border-light border-opacity-10" aria-label="Primary Navigation">
+        <div class="container py-1">
+            <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none cj-brand-lockup" th:href="@{/}">
+                <span class="cj-brand-mark d-inline-flex align-items-center justify-content-center rounded-3 text-white flex-shrink-0">
+                    <i class="bi bi-heart-pulse-fill" aria-hidden="true"></i>
+                </span>
+                <span class="d-flex flex-column lh-sm">
+                    <span class="fw-bold cj-brand-name" th:text="#{brand.name}">CareJourney India</span>
+                    <span class="cj-brand-sub d-none d-sm-block" th:text="#{nav.brandSub}">Medical &amp; Recovery Travel</span>
+                </span>
+            </a>
+
+            <!-- Mobile quick CTA + Toggler -->
+            <div class="d-flex align-items-center gap-2 d-lg-none">
+                <a class="btn btn-primary btn-sm px-2 fw-semibold" th:href="@{/quote}" th:text="#{nav.requestQuote}">Request quote</a>
+                <button class="navbar-toggler border-light border-opacity-25"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#primaryNav"
+                        aria-controls="primaryNav"
+                        aria-expanded="false"
+                        th:attr="aria-label=#{nav.toggleNavigation}">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+            </div>
+
+            <div class="collapse navbar-collapse" id="primaryNav">
+                <ul class="navbar-nav mx-lg-auto mb-2 mb-lg-0 gap-lg-1 cj-nav-list">
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${currentPath == '/' ? ' active' : ''}" th:href="@{/}" th:text="#{nav.home}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${#strings.startsWith(currentPath, '/hospitals') ? ' active' : ''}" th:href="@{/hospitals}" th:text="#{nav.hospitals}">Find Hospitals</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${#strings.startsWith(currentPath, '/explore-india') ? ' active' : ''}" th:href="@{/explore-india}" th:text="#{nav.exploreIndia}">Explore India</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${#strings.startsWith(currentPath, '/treatments') ? ' active' : ''}" th:href="@{/treatments}" th:text="#{nav.treatments}">Treatments</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${#strings.startsWith(currentPath, '/cities') ? ' active' : ''}" th:href="@{/cities}" th:text="#{nav.cities}">Cities</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle"
+                           href="#"
+                           id="navGuideDropdown"
+                           role="button"
+                           data-bs-toggle="dropdown"
+                           aria-expanded="false"
+                           th:classappend="${(#strings.startsWith(currentPath, '/visa-guide') or #strings.startsWith(currentPath, '/faq') or #strings.startsWith(currentPath, '/contact')) ? ' active' : ''}"
+                           th:text="#{nav.travelAndHelp}">Patient Guide</a>
+                        <ul class="dropdown-menu cj-nav-dropdown shadow-sm" aria-labelledby="navGuideDropdown">
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center gap-2"
+                                   th:classappend="${#strings.startsWith(currentPath, '/visa-guide') ? ' active' : ''}"
+                                   th:href="@{/visa-guide}">
+                                    <i class="bi bi-passport cj-gold-icon" aria-hidden="true"></i>
+                                    <span th:text="#{nav.visaGuide}">Visa &amp; Travel</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center gap-2"
+                                   th:classappend="${#strings.startsWith(currentPath, '/faq') ? ' active' : ''}"
+                                   th:href="@{/faq}">
+                                    <i class="bi bi-question-circle cj-gold-icon" aria-hidden="true"></i>
+                                    <span th:text="#{nav.faq}">FAQ</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center gap-2"
+                                   th:classappend="${#strings.startsWith(currentPath, '/contact') ? ' active' : ''}"
+                                   th:href="@{/contact}">
+                                    <i class="bi bi-chat-dots cj-gold-icon" aria-hidden="true"></i>
+                                    <span th:text="#{nav.contact}">Contact</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <div class="d-none d-lg-flex align-items-center gap-2 flex-shrink-0">
+                    <a class="btn btn-primary btn-sm px-3 py-2 cj-cta-btn d-inline-flex align-items-center gap-2" th:href="@{/quote}">
+                        <span th:text="#{nav.requestQuote}">Request quote</span>
+                        <i class="bi bi-arrow-right-short fs-5 lh-1" aria-hidden="true"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    </div>
+</header>
+</body>
+</html>

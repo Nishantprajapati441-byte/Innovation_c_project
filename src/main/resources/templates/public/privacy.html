@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:lang="${currentLang}"
+      th:dir="${isRtl} ? 'rtl' : 'ltr'">
+<head th:replace="~{fragments/head :: head(#{footer.privacy})}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+    <section class="cj-hero py-4">
+        <div class="container">
+            <h1 class="h2 fw-bold text-white mb-1" th:text="#{footer.privacy}">Privacy Policy</h1>
+        </div>
+    </section>
+
+    <section class="py-5">
+        <div class="container">
+            <div class="cj-card p-4 p-md-5 d-grid gap-3">
+                <div class="alert alert-info border-0 small mb-1" style="background: rgba(224,242,254,0.65); color: #172554;">
+                    <i class="bi bi-shield-lock-fill me-1" aria-hidden="true"></i>
+                    <strong>Centralized CareJourney Intake:</strong> All patient enquiries, personal details, treatment notes, preferred hospitals, and uploaded medical reports are submitted exclusively to CareJourney India. Hospitals listed on this platform are preference and display options only—your enquiry or medical file is <strong>never</strong> automatically emailed, WhatsApped, or forwarded to any hospital or third-party external API.
+                </div>
+
+                <h2 class="h5 fw-bold mb-0">1. Information We Collect</h2>
+                <p class="small cj-prose mb-0">
+                    When you browse public pages, we store only aggregate preferences (region, language, currency, and visited path) without storing raw IP addresses. When you submit a quote request, we collect your name, contact details, country, planned travel duration, treatment selection, up to 3 preferred hospitals (stored as preference choices only), and optional medical files strictly for review by authorized CareJourney India patient coordinators. Do not upload passport numbers.
+                </p>
+
+                <h2 class="h5 fw-bold mb-0 mt-2">2. Private Storage, Strict Access &amp; Data Retention</h2>
+                <p class="small cj-prose mb-0">
+                    Uploaded medical reports (PDF, JPG, PNG up to 10 MB) are validated server-side, stored outside public web directories on CareJourney's private server storage, and can be accessed only by authenticated CareJourney administrators (<code>ROLE_ADMIN</code>). We do not run an automatic scheduled purge; enquiries and uploaded files are retained securely in CareJourney's database and private storage while your enquiry is managed and are deleted manually by an authorized administrator when you request deletion.
+                </p>
+
+                <h2 class="h5 fw-bold mb-0 mt-2">3. Hospital Sharing &amp; Third-Party Location Services</h2>
+                <p class="small cj-prose mb-0">
+                    Hospital records on CareJourney do not automatically receive patient submissions. Any future coordination with a preferred hospital must be initiated manually by an authorized CareJourney administrator, requires explicit patient consent, and creates an internal audit log record. Third-party Geoapify location services receive only public hospital coordinates or location search text—never patient personal information or medical reports.
+                </p>
+
+                <h2 class="h5 fw-bold mb-0 mt-2">4. Delete My Data Request Path</h2>
+                <p class="small cj-prose mb-0">
+                    You may request permanent deletion of your quote record and any uploaded medical file at any time by emailing
+                    <strong th:text="${siteSetting.supportEmail}">care@carejourney.in</strong> with the subject <code>Delete My Data</code> or messaging our coordination desk via the <a th:href="@{/contact}">Contact page</a>. Authorized administrators permanently erase both the database record and disk report file upon verification of your request.
+                </p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/cookie-notice :: cookieNotice}"></div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

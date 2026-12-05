@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${currentLang}" th:dir="${isRtl} ? 'rtl' : 'ltr'">
+<head th:replace="~{fragments/head :: head(#{patients.editTitle})}"></head>
+<body class="d-flex min-vh-100">
+
+<div th:replace="~{fragments/admin-sidebar :: sidebar('patients')}"></div>
+
+<main class="flex-grow-1 cj-admin-main p-4 p-lg-5">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+        <div>
+            <a th:href="@{/admin/patients/{id}(id=${req.id})}" class="small text-decoration-none">&larr; Back to Request Detail</a>
+            <h1 class="h3 fw-bold mt-1 mb-0" th:text="${'Edit Patient Request #' + req.id}">Edit Patient Request</h1>
+        </div>
+    </div>
+
+    <div th:if="${editError}" class="alert cj-alert-error p-3 mb-4" role="alert" th:text="${editError}">Error</div>
+
+    <div class="cj-card p-4 p-md-5">
+        <form th:action="@{/admin/patients/{id}/edit(id=${req.id})}" th:object="${editForm}" method="post" class="row g-3" novalidate>
+            <div class="col-md-6">
+                <label for="e-name" class="form-label fw-semibold" th:text="#{quote.name}">Full Name</label>
+                <input id="e-name" type="text" class="form-control" th:field="*{name}" required>
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Name error</div>
+            </div>
+
+            <div class="col-md-6">
+                <label for="e-contact" class="form-label fw-semibold" th:text="#{quote.contact}">Email or WhatsApp Number</label>
+                <input id="e-contact" type="text" class="form-control" th:field="*{contact}" required>
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('contact')}" th:errors="*{contact}">Contact error</div>
+            </div>
+
+            <div class="col-md-6">
+                <label for="e-country-search" class="form-label fw-semibold" th:text="#{quote.country}">Country</label>
+                <input id="e-country-search" type="search" class="form-control form-control-sm mb-2"
+                       th:placeholder="#{quote.countrySearchPlaceholder}" autocomplete="off">
+                <select id="e-country-code" class="form-select" th:field="*{countryCode}" required>
+                    <option value="" th:text="#{quote.selectCountry}">-- Select your country --</option>
+                    <option th:each="c : ${countries}"
+                            th:value="${c.code}"
+                            th:text="${c.name}"
+                            th:attr="data-region=${c.suggestedRegionCode}">Nigeria</option>
+                </select>
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('countryCode')}" th:errors="*{countryCode}">Country error</div>
+            </div>
+
+            <div class="col-md-3">
+                <label for="e-region" class="form-label fw-semibold" th:text="#{quote.regionLabel}">Region</label>
+                <select id="e-region" class="form-select" th:field="*{regionCode}">
+                    <option value="africa" th:text="#{region.africa}">Africa</option>
+                    <option value="middle_east" th:text="#{region.middle_east}">Middle East</option>
+                    <option value="west" th:text="#{region.west}">USA / UK</option>
+                    <option value="south_asia" th:text="#{region.south_asia}">India's neighbours</option>
+                    <option value="other" th:text="#{region.other}">Other</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label for="e-days" class="form-label fw-semibold" th:text="#{quote.days}">Planned Days in India</label>
+                <input id="e-days" type="number" min="1" max="365" class="form-control" th:field="*{days}" required>
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('days')}" th:errors="*{days}">Days error</div>
+            </div>
+
+            <div class="col-md-6">
+                <label for="e-treatment" class="form-label fw-semibold" th:text="#{quote.treatment}">Treatment</label>
+                <select id="e-treatment" class="form-select" th:field="*{treatmentSlug}">
+                    <option value="" th:text="#{quote.anyTreatment}">-- Select treatment (optional) --</option>
+                    <optgroup th:each="entry : ${groupedTreatments}" th:label="${entry.key.getLocalizedLabel(currentLang)}">
+                        <option th:each="t : ${entry.value}" th:value="${t.slug}" th:text="${t.getLocalizedName(currentLang)}">Knee</option>
+                    </optgroup>
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label for="e-status" class="form-label fw-semibold">Case Status</label>
+                <select id="e-status" class="form-select" th:field="*{status}">
+                    <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.name()}">NEW</option>
+                </select>
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('status')}" th:errors="*{status}">Status error</div>
+            </div>
+
+            <!-- Preferred Hospitals (up to 3) -->
+            <div class="col-12" id="admin-edit-hospitals-box"
+                 th:attr="data-initial-selected=${#strings.listJoin(editForm.preferredHospitalSlugs, ',')}">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="form-label fw-semibold mb-0" th:text="#{quote.preferredHospitals}">Preferred Hospitals (choose up to 3)</span>
+                    <span class="small text-muted" id="e-hospital-count">0 / 3</span>
+                </div>
+                <div class="text-danger small mb-2" th:if="${#fields.hasErrors('preferredHospitalSlugs')}" th:errors="*{preferredHospitalSlugs}">Error</div>
+                <div class="row g-2" id="e-hospital-options">
+                    <div class="col-12 col-md-6" th:each="h : ${hospitalOptions}">
+                        <label class="d-flex align-items-start gap-2 p-2 rounded border bg-light h-100">
+                            <input class="form-check-input mt-1 cj-edit-hosp-checkbox"
+                                   type="checkbox"
+                                   name="preferredHospitalSlugs"
+                                   th:value="${h.slug}"
+                                   th:checked="${editForm.preferredHospitalSlugs.contains(h.slug)}">
+                            <span class="flex-grow-1 small">
+                                <span class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold" th:text="${h.name}">Hospital</span>
+                                    <span class="badge bg-primary cj-edit-order-badge d-none"></span>
+                                </span>
+                                <span class="text-muted" th:text="${h.cityName + ' · ' + h.category}">Delhi</span>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add-ons -->
+            <div class="col-12">
+                <span class="form-label fw-semibold d-block mb-2" th:text="#{quote.addons}">Stay, Airport Pickup &amp; Tourism Add-ons</span>
+                <div class="row g-2">
+                    <div class="col-md-6" th:each="opt, stat : ${addonOptions}">
+                        <div class="form-check p-2 rounded border bg-light ps-5">
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   th:id="${'e-addon-' + stat.index}"
+                                   th:value="${opt}"
+                                   th:field="*{addons}">
+                            <label class="form-check-label small" th:for="${'e-addon-' + stat.index}" th:text="${opt}">Addon</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <label for="e-notes" class="form-label fw-semibold" th:text="#{quote.notes}">Medical Notes / Questions</label>
+                <textarea id="e-notes" rows="3" class="form-control" th:field="*{notes}"></textarea>
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('notes')}" th:errors="*{notes}">Notes error</div>
+            </div>
+
+            <div class="col-12">
+                <label for="e-admin-notes" class="form-label fw-semibold">Internal Admin Notes</label>
+                <textarea id="e-admin-notes" rows="3" class="form-control" th:field="*{adminNotes}"></textarea>
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('adminNotes')}" th:errors="*{adminNotes}">Admin notes error</div>
+            </div>
+
+            <div class="col-12 d-flex gap-2">
+                <button type="submit" class="btn btn-primary px-4" th:text="#{patients.saveEdit}">Save Changes</button>
+                <a th:href="@{/admin/patients/{id}(id=${req.id})}" class="btn btn-outline-navy" th:text="#{tours.cancelEdit}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<script th:src="@{/js/admin-patients.js}"></script>
+</body>
+</html>

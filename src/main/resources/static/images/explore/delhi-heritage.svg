@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-label="Delhi Heritage Monument">
+  <rect width="320" height="180" fill="#E0F2FE"/>
+  <rect y="140" width="320" height="40" fill="#172554"/>
+  <rect x="96" y="42" width="128" height="98" rx="6" fill="#C5A46D"/>
+  <rect x="132" y="84" width="56" height="56" rx="28" fill="#172554"/>
+  <rect x="84" y="34" width="152" height="14" rx="4" fill="#172554"/>
+  <circle cx="268" cy="42" r="18" fill="#2563EB" opacity="0.22"/>
+</svg>

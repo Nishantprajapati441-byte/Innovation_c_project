@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:lang="${currentLang}"
+      th:dir="${isRtl} ? 'rtl' : 'ltr'">
+<head th:replace="~{fragments/head :: head(#{quote.pageTitle})}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+    <section class="cj-hero py-4">
+        <div class="container">
+            <h1 class="h2 fw-bold text-white mb-1" th:text="#{quote.pageTitle}">Request a Medical &amp; Travel Quote</h1>
+            <p class="text-white-50 mb-0 cj-prose" th:text="#{quote.subtitle}">
+                Share your treatment needs, preferred hospital, and stay/tourism add-ons for an official hospital review.
+            </p>
+        </div>
+    </section>
+
+    <section class="py-5">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <!-- Success Flash Banner -->
+                    <div th:if="${quoteSuccess}" class="alert cj-alert-success p-4 mb-4 rounded-3" role="status">
+                        <h2 class="h5 fw-bold mb-1" th:text="#{quote.successTitle}">Request Received</h2>
+                        <p class="mb-0 small" th:text="#{quote.successBody}">
+                            Thank you. Our international patient coordination desk will review your inquiry and contact you via your preferred channel.
+                        </p>
+                    </div>
+
+                    <!-- Upload Error Alert -->
+                    <div th:if="${uploadError}" class="alert cj-alert-error p-3 mb-4 rounded-3" role="alert" th:text="${uploadError}">
+                        Upload error
+                    </div>
+
+                    <div class="cj-card p-4 p-md-5 shadow-sm">
+                        <form id="cj-quote-form"
+                              th:action="@{/quote}"
+                              th:object="${quoteForm}"
+                              method="post"
+                              enctype="multipart/form-data"
+                              th:attr="data-initial-step=${#fields.hasErrors('name') or #fields.hasErrors('contact') or #fields.hasErrors('countryCode') or #fields.hasErrors('days') ? 1 : (#fields.hasErrors('preferredHospitalSlugs') ? 2 : (#fields.hasErrors('privacyConsent') or #fields.hasErrors('notes') or uploadError != null ? 3 : 1))},
+                                       data-msg-step1-err=#{quote.error.step1Required},
+                                       data-msg-consent-err=#{quote.error.privacyConsentRequired}"
+                              novalidate>
+
+                            <!-- Anti-spam honeypot field (hidden from real users) -->
+                            <div style="position: absolute; left: -9999px;" aria-hidden="true">
+                                <label for="website">Leave blank</label>
+                                <input type="text" id="website" th:field="*{website}" tabindex="-1" autocomplete="off">
+                            </div>
+
+                            <!-- 3-Step Progress Bar & Stepper -->
+                            <div class="mb-4" id="q-stepper-wrap">
+                                <div class="progress mb-3" style="height: 6px;">
+                                    <div id="q-step-progress" class="progress-bar bg-primary" style="width: 33%;" role="progressbar" aria-valuenow="33" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                                <div class="cj-stepper" role="tablist" aria-label="Quote request steps">
+                                    <button type="button" class="cj-step-item is-active text-start" data-step-btn="1">
+                                        <span class="badge rounded-pill bg-primary">1</span>
+                                        <span th:text="#{quote.step1Label}">1. Patient &amp; Contact</span>
+                                    </button>
+                                    <button type="button" class="cj-step-item text-start" data-step-btn="2">
+                                        <span class="badge rounded-pill bg-secondary">2</span>
+                                        <span th:text="#{quote.step2Label}">2. Treatment &amp; Hospitals</span>
+                                    </button>
+                                    <button type="button" class="cj-step-item text-start" data-step-btn="3">
+                                        <span class="badge rounded-pill bg-secondary">3</span>
+                                        <span th:text="#{quote.step3Label}">3. Report, Stay &amp; Review</span>
+                                    </button>
+                                </div>
+                                <div id="q-step-alert" class="alert alert-warning small py-2 px-3 mt-3 mb-0 d-none" role="alert"></div>
+                            </div>
+
+                            <!-- STEP 1: Patient & Contact Details -->
+                            <div class="cj-quote-step" data-quote-step="1">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label for="q-name" class="form-label fw-semibold" th:text="#{quote.name}">Full Name</label>
+                                        <input id="q-name" type="text" class="form-control" th:field="*{name}" required>
+                                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Name error</div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label for="q-contact" class="form-label fw-semibold" th:text="#{quote.contact}">Email or WhatsApp Number</label>
+                                        <input id="q-contact" type="text" class="form-control" th:field="*{contact}" required>
+                                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('contact')}" th:errors="*{contact}">Contact error</div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label for="q-country-search" class="form-label fw-semibold" th:text="#{quote.country}">Country</label>
+                                        <input id="q-country-search"
+                                               type="search"
+                                               class="form-control form-control-sm mb-1"
+                                               th:placeholder="#{quote.countrySearchPlaceholder}"
+                                               autocomplete="off"
+                                               aria-controls="q-country-code">
+                                        <select id="q-country-code" class="form-select" th:field="*{countryCode}" required>
+                                            <option value="" th:text="#{quote.selectCountry}">-- Select your country --</option>
+                                            <optgroup th:label="#{region.south_asia}" th:if="${!#lists.isEmpty(neighbourCountries)}">
+                                                <option th:each="c : ${neighbourCountries}"
+                                                        th:value="${c.code}"
+                                                        th:text="${c.name}"
+                                                        th:attr="data-region=${c.suggestedRegionCode}, data-currency=${c.suggestedCurrency}">Nepal</option>
+                                            </optgroup>
+                                            <optgroup th:label="#{quote.allCountriesOptgroup}">
+                                                <option th:each="c : ${countries}"
+                                                        th:value="${c.code}"
+                                                        th:text="${c.name}"
+                                                        th:attr="data-region=${c.suggestedRegionCode}, data-currency=${c.suggestedCurrency}">Nigeria</option>
+                                            </optgroup>
+                                        </select>
+                                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('countryCode')}" th:errors="*{countryCode}">Country error</div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label for="q-region" class="form-label fw-semibold" th:text="#{quote.regionLabel}">Region (auto-suggested, editable)</label>
+                                        <select id="q-region" class="form-select" th:field="*{regionCode}">
+                                            <option value="africa" th:text="#{region.africa}">Africa</option>
+                                            <option value="middle_east" th:text="#{region.middle_east}">Middle East</option>
+                                            <option value="west" th:text="#{region.west}">USA / UK</option>
+                                            <option value="south_asia" th:text="#{region.south_asia}">India's neighbours</option>
+                                            <option value="other" th:text="#{region.other}">Other</option>
+                                        </select>
+                                        <input type="hidden" id="q-preferred-currency" th:field="*{preferredCurrency}">
+                                        <div id="q-south-asia-notice"
+                                             class="alert alert-info small mt-2 mb-0"
+                                             th:classappend="${quoteForm.regionCode == 'south_asia' ? '' : ' d-none'}"
+                                             role="note"
+                                             th:text="#{quote.southAsiaNotice}">
+                                            Medical visa and travel rules depend on your nationality. Our team will confirm what you need before you travel.
+                                        </div>
+                                        <label for="q-days" class="form-label fw-semibold mt-2" th:text="#{quote.days}">Planned Days in India</label>
+                                        <input id="q-days" type="number" min="1" max="365" class="form-control" th:field="*{days}" required>
+                                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('days')}" th:errors="*{days}">Days error</div>
+                                    </div>
+
+                                    <div class="col-12 d-flex justify-content-end pt-2">
+                                        <button type="button" class="btn btn-primary px-4 cj-next-btn" data-next-step="2">
+                                            <span th:text="#{quote.nextBtn}">Continue</span>
+                                            <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- STEP 2: Treatment & Preferred Hospitals -->
+                            <div class="cj-quote-step" data-quote-step="2">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label for="q-treatment" class="form-label fw-semibold" th:text="#{quote.treatment}">Treatment</label>
+                                        <select id="q-treatment" class="form-select" th:field="*{treatmentSlug}">
+                                            <option value="" th:text="#{quote.anyTreatment}">-- Select treatment (optional) --</option>
+                                            <optgroup th:each="entry : ${groupedTreatments}"
+                                                      th:label="${entry.key.getLocalizedLabel(currentLang)}">
+                                                <option th:each="t : ${entry.value}"
+                                                        th:value="${t.slug}"
+                                                        th:attr="data-transplant=${t.isTransplant()}"
+                                                        th:text="${t.getLocalizedName(currentLang)}">Knee Replacement</option>
+                                            </optgroup>
+                                        </select>
+                                        <div id="q-transplant-notice" class="alert alert-warning small mt-2 mb-0 d-none" role="note" th:text="${transplantNotice}">
+                                            Transplant notice
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label for="q-city-filter" class="form-label fw-semibold" th:text="#{quote.filterCity}">Filter Hospitals by City</label>
+                                        <select id="q-city-filter" class="form-select" th:field="*{citySlug}">
+                                            <option value="" th:text="#{quote.allCities}">-- All cities --</option>
+                                            <option th:each="c : ${publishedCities}"
+                                                    th:value="${c.slug}"
+                                                    th:text="${c.name}">Delhi</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="col-12"
+                                         id="preferred-hospitals-box"
+                                         th:attr="data-currency=${activeCurrency},
+                                                  data-initial-selected=${#strings.listJoin(quoteForm.preferredHospitalSlugs, ',')}">
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                                            <span class="form-label fw-semibold mb-0" th:text="#{quote.preferredHospitals}">Preferred Hospitals (choose up to 3)</span>
+                                            <span class="small text-muted" id="q-hospital-count">0 / 3</span>
+                                        </div>
+                                        <p class="small text-muted mb-2">
+                                            <i class="bi bi-shield-check text-primary me-1" aria-hidden="true"></i>
+                                            <span th:text="#{quote.preferenceOnlyHint}">Selected hospitals are preference options only; enquiries go exclusively to CareJourney.</span>
+                                        </p>
+                                        <div class="text-danger small mb-2" th:if="${#fields.hasErrors('preferredHospitalSlugs')}" th:errors="*{preferredHospitalSlugs}">Error</div>
+                                        <div id="q-hospital-options" class="row g-2">
+                                            <div class="col-12 col-md-6" th:each="h, stat : ${initialHospitalOptions}">
+                                                <label class="d-flex align-items-start gap-2 p-3 rounded border bg-light h-100 cursor-pointer">
+                                                    <input class="form-check-input mt-1 cj-hosp-checkbox"
+                                                           type="checkbox"
+                                                           name="preferredHospitalSlugs"
+                                                           th:value="${h.slug}"
+                                                           th:checked="${quoteForm.preferredHospitalSlugs.contains(h.slug)}">
+                                                    <span class="flex-grow-1 small">
+                                                        <span class="fw-bold d-block" th:text="${h.name}">Hospital</span>
+                                                        <span class="text-muted" th:text="${h.cityName}">Delhi</span>
+                                                        <span class="badge rounded-pill ms-1"
+                                                              th:classappend="${h.categoryCode == 'PREMIUM' ? 'badge-premium' : (h.categoryCode == 'STANDARD' ? 'badge-standard' : 'badge-value')}"
+                                                              th:text="${h.category}">Premium</span>
+                                                        <span class="d-block mt-1 fw-semibold text-primary" th:text="${h.formattedPrice}">USD 3,500</span>
+                                                    </span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="mt-3 p-3 rounded border bg-light"
+                                             th:classappend="${#strings.isEmpty(quoteForm.externalHospitalPreference) ? ' d-none' : ''}"
+                                             id="q-external-hospital-box">
+                                            <label for="q-external-hospital" class="form-label small fw-semibold mb-1" th:text="#{quote.externalHospitalPreference}">
+                                                External Hospital Preference (Geoapify Place Data · Not Verified by CareJourney; preference only)
+                                            </label>
+                                            <input id="q-external-hospital"
+                                                   type="text"
+                                                   class="form-control form-control-sm"
+                                                   th:field="*{externalHospitalPreference}"
+                                                   maxlength="400">
+                                        </div>
+                                    </div>
+
+                                    <!-- Optional CareJourney Explore India Travel Planner -->
+                                    <div class="col-12">
+                                        <div class="p-3 rounded-3 border bg-light" id="q-explore-box"
+                                             th:attr="data-csrf-token=${_csrf != null ? _csrf.token : ''},
+                                                      data-csrf-header=${_csrf != null ? _csrf.headerName : 'X-CSRF-TOKEN'}">
+                                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                                <div class="form-check mb-0">
+                                                    <input class="form-check-input" type="checkbox" id="q-explore-toggle" th:field="*{exploreEnabled}">
+                                                    <label class="form-check-label fw-bold" for="q-explore-toggle" th:text="#{explore.ctaButton}">
+                                                        Explore India During Your Medical Journey
+                                                    </label>
+                                                </div>
+                                                <a class="btn btn-outline-navy btn-sm"
+                                                   id="q-open-full-explore"
+                                                   th:href="@{/explore-india(city=${quoteForm.citySlug})}">
+                                                    <i class="bi bi-compass me-1" aria-hidden="true"></i>
+                                                    <span th:text="#{explore.openFullPlanner}">Open Full Explorer &amp; Budget Builder</span>
+                                                </a>
+                                            </div>
+                                            <p class="small text-muted mt-1 mb-0" th:text="#{quote.exploreOptionalHint}">
+                                                Completely optional. Medical treatment comes first—you can skip sightseeing or choose landmarks and budget tier below.
+                                            </p>
+
+                                            <div id="q-explore-fields" class="mt-3 pt-3 border-top" th:classappend="${quoteForm.exploreEnabled ? '' : ' d-none'}">
+                                                <div class="row g-2 mb-3">
+                                                    <div class="col-6 col-md-3">
+                                                        <label for="q-treat-start" class="form-label small fw-semibold mb-1" th:text="#{explore.treatmentStart}">Treatment Start</label>
+                                                        <input id="q-treat-start" type="date" class="form-control form-control-sm" th:field="*{treatmentStartDate}">
+                                                    </div>
+                                                    <div class="col-6 col-md-3">
+                                                        <label for="q-treat-end" class="form-label small fw-semibold mb-1" th:text="#{explore.treatmentEnd}">Treatment End</label>
+                                                        <input id="q-treat-end" type="date" class="form-control form-control-sm" th:field="*{treatmentEndDate}">
+                                                    </div>
+                                                    <div class="col-6 col-md-3">
+                                                        <label for="q-sight-start" class="form-label small fw-semibold mb-1" th:text="#{explore.sightseeingStart}">Sightseeing From</label>
+                                                        <input id="q-sight-start" type="date" class="form-control form-control-sm" th:field="*{sightseeingStartDate}">
+                                                    </div>
+                                                    <div class="col-6 col-md-3">
+                                                        <label for="q-budget-tier" class="form-label small fw-semibold mb-1" th:text="#{explore.budgetTierLabel}">Travel Tier</label>
+                                                        <select id="q-budget-tier" class="form-select form-select-sm" th:field="*{budgetTier}">
+                                                            <option th:each="tier : ${travelTiers}" th:value="${tier.name()}" th:text="${tier.getLocalizedLabel(currentLang)}">Standard</option>
+                                                        </select>
+                                                    </div>
+                                                    <div class="col-6 col-md-3">
+                                                        <label for="q-travellers" class="form-label small fw-semibold mb-1" th:text="#{explore.travellersLabel}">Patients</label>
+                                                        <input id="q-travellers" type="number" min="1" max="15" class="form-control form-control-sm" th:field="*{travellerCount}">
+                                                    </div>
+                                                    <div class="col-6 col-md-3">
+                                                        <label for="q-companions" class="form-label small fw-semibold mb-1" th:text="#{explore.companionsLabel}">Companions</label>
+                                                        <input id="q-companions" type="number" min="0" max="15" class="form-control form-control-sm" th:field="*{companionCount}">
+                                                    </div>
+                                                    <div class="col-12 col-md-6">
+                                                        <label for="q-accom-tier" class="form-label small fw-semibold mb-1" th:text="#{explore.accomTierLabel}">Accommodation</label>
+                                                        <select id="q-accom-tier" class="form-select form-select-sm" th:field="*{accommodationTier}">
+                                                            <option th:each="tier : ${travelTiers}" th:value="${tier.name()}" th:text="${tier.getLocalizedLabel(currentLang)}">Standard</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+
+                                                <div class="mb-2">
+                                                    <span class="small fw-semibold d-block mb-1" th:text="#{explore.selectDestinationsShort}">Optional Destinations (check any):</span>
+                                                    <div class="row g-2" id="q-explore-destinations" style="max-height: 200px; overflow-y: auto;">
+                                                        <div class="col-sm-6" th:each="d, dStat : ${exploreDestinations}">
+                                                            <div class="form-check small bg-white rounded border p-2 ps-4">
+                                                                <input class="form-check-input q-explore-dest-cb"
+                                                                       type="checkbox"
+                                                                       th:id="${'q-dest-' + dStat.index}"
+                                                                       name="selectedDestinationSlugs"
+                                                                       th:value="${d.slug}"
+                                                                       th:checked="${quoteForm.selectedDestinationSlugs.contains(d.slug)}">
+                                                                <label class="form-check-label" th:for="${'q-dest-' + dStat.index}">
+                                                                    <span class="fw-semibold" th:text="${d.name}">India Gate</span>
+                                                                    <span class="text-muted" th:text="${' (' + d.cityName + ')'}">(New Delhi)</span>
+                                                                </label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="d-flex flex-wrap justify-content-between align-items-center small bg-white rounded border p-2 mt-2">
+                                                    <span class="text-muted" th:text="#{explore.indicativeTravelEstLabel}">Indicative Tourism Budget (separate from medical fees):</span>
+                                                    <strong class="text-primary" id="q-travel-budget-preview">—</strong>
+                                                </div>
+
+                                                <input type="hidden" id="q-travel-currency" th:field="*{travelCurrency}">
+                                                <input type="hidden" id="q-travel-prefs" th:field="*{travelPreferences}">
+                                                <input type="hidden" id="q-tourism-min-inr" th:field="*{estimatedTourismMinInr}">
+                                                <input type="hidden" id="q-tourism-max-inr" th:field="*{estimatedTourismMaxInr}">
+                                                <input type="hidden" id="q-budget-json" th:field="*{budgetBreakdownJson}">
+                                                <input type="hidden" id="q-itinerary-json" th:field="*{itineraryJson}">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12 d-flex justify-content-between pt-2">
+                                        <button type="button" class="btn btn-outline-navy cj-prev-btn" data-prev-step="1">
+                                            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+                                            <span th:text="#{quote.prevBtn}">Back</span>
+                                        </button>
+                                        <button type="button" class="btn btn-primary px-4 cj-next-btn" data-next-step="3">
+                                            <span th:text="#{quote.nextBtn}">Continue</span>
+                                            <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- STEP 3: Add-ons, Private Report Upload, Privacy Consent & Review -->
+                            <div class="cj-quote-step" data-quote-step="3">
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <span class="form-label fw-semibold d-block mb-2" th:text="#{quote.addons}">Stay, Airport Pickup &amp; Tourism Add-ons</span>
+                                        <div id="q-addons-list" class="row g-2" th:attr="data-currency=${activeCurrency}">
+                                            <div class="col-md-6" th:each="opt, stat : ${addonOptions}">
+                                                <div class="form-check p-2 rounded border bg-light ps-5">
+                                                    <input class="form-check-input"
+                                                           type="checkbox"
+                                                           th:id="${'addon-' + stat.index}"
+                                                           th:value="${opt}"
+                                                           th:field="*{addons}">
+                                                    <label class="form-check-label small" th:for="${'addon-' + stat.index}" th:text="${opt}">Addon</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <label for="q-notes" class="form-label fw-semibold" th:text="#{quote.notes}">Medical Notes / Questions</label>
+                                        <textarea id="q-notes" rows="3" class="form-control" th:field="*{notes}"></textarea>
+                                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('notes')}" th:errors="*{notes}">Notes error</div>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <label for="q-report" class="form-label fw-semibold" th:text="#{quote.report}">Optional Medical Report (PDF, JPG, PNG — max 10 MB)</label>
+                                        <input id="q-report"
+                                               name="reportFile"
+                                               type="file"
+                                               class="form-control"
+                                               accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+                                        <div class="small text-muted mt-2 d-flex align-items-start gap-2">
+                                            <i class="bi bi-shield-lock-fill text-primary mt-1" aria-hidden="true"></i>
+                                            <span th:text="#{quote.reportPrivacyNotice}">Your report is stored in CareJourney's private server storage.</span>
+                                        </div>
+                                        <div class="alert cj-alert-error py-2 px-3 mt-2 mb-0 small fw-semibold d-flex align-items-center gap-2">
+                                            <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+                                            <span th:text="#{quote.passportWarning}">Do not upload passport numbers.</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Final Review Summary -->
+                                    <div class="col-12">
+                                        <div class="p-3 rounded-3 border bg-light">
+                                            <h2 class="h6 fw-bold mb-1" th:text="#{quote.reviewTitle}">Review Your Enquiry Before Sending</h2>
+                                            <p class="small text-muted mb-2" th:text="#{quote.reviewHint}">Please check your details below.</p>
+                                            <dl id="q-review-summary" class="row small mb-0 gy-1"></dl>
+                                        </div>
+                                    </div>
+
+                                    <!-- Explicit Privacy Consent Checkbox -->
+                                    <div class="col-12">
+                                        <div class="form-check p-3 rounded border bg-white ps-5">
+                                            <input class="form-check-input"
+                                                   type="checkbox"
+                                                   id="q-privacy-consent"
+                                                   th:field="*{privacyConsent}"
+                                                   required>
+                                            <label class="form-check-label small" for="q-privacy-consent">
+                                                <span th:text="#{quote.privacyConsentPrefix}">I agree that CareJourney India may store my enquiry...</span>
+                                                <a th:href="@{/privacy}" target="_blank" rel="noopener noreferrer" th:text="#{quote.privacyConsentLink}">Privacy Policy</a><span th:text="#{quote.privacyConsentSuffix}">, and I understand selected hospitals are saved as preferences only.</span>
+                                            </label>
+                                        </div>
+                                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('privacyConsent')}" th:errors="*{privacyConsent}">Consent error</div>
+                                    </div>
+
+                                    <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2">
+                                        <button type="button" class="btn btn-outline-navy cj-prev-btn" data-prev-step="2">
+                                            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+                                            <span th:text="#{quote.prevBtn}">Back</span>
+                                        </button>
+                                        <button type="submit" class="btn btn-primary btn-lg px-4" th:text="#{quote.submit}">Send request</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/cookie-notice :: cookieNotice}"></div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script th:src="@{/js/quote-form.js}"></script>
+</body>
+</html>

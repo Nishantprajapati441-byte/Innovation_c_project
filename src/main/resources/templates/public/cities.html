@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:lang="${currentLang}"
+      th:dir="${isRtl} ? 'rtl' : 'ltr'">
+<head th:replace="~{fragments/head :: head(#{nav.cities})}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+    <section class="cj-hero py-4">
+        <div class="container">
+            <h1 class="h2 fw-bold text-white mb-1" th:text="#{nav.cities}">Cities</h1>
+            <p class="text-white-50 mb-0 cj-prose" th:text="#{tourism.subheading}">
+                Curated sightseeing in and around your hospital city, labeled by recovery stage, plus companion tours and accessible airport transfers.
+            </p>
+        </div>
+    </section>
+
+    <section class="py-5">
+        <div class="container d-grid gap-4">
+            <div class="cj-card p-4" th:each="summary : ${citySummaries}">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                    <div>
+                        <h2 class="h4 fw-bold mb-0" th:text="${summary.city.name}">Delhi</h2>
+                        <span class="small text-muted" th:text="${summary.city.country}">India</span>
+                    </div>
+                    <a class="btn btn-primary btn-sm" th:href="@{/hospitals(city=${summary.city.slug})}" th:text="#{home.quickFinderButton}">Compare Hospitals</a>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <h3 class="h6 fw-bold" th:text="#{tourism.inCityTitle}">In-City Sightseeing</h3>
+                        <ul class="list-unstyled small d-grid gap-2 mb-0">
+                            <li th:each="t : ${summary.tourism.inCityTours}" class="p-2 rounded border bg-light">
+                                <div class="fw-semibold" th:text="${t.name}">Red Fort</div>
+                                <div th:if="${!#strings.isEmpty(t.description)}" class="text-muted mt-1" th:text="${t.description}">Desc</div>
+                                <div class="d-flex flex-wrap justify-content-between gap-1 mt-1">
+                                    <span>
+                                        <span class="badge badge-value" th:text="'Recovery: ' + ${t.recoveryLevel}">LIGHT</span>
+                                        <span th:if="${!#strings.isEmpty(t.duration)}" class="badge bg-white text-dark border ms-1" th:text="${t.duration}">Half day</span>
+                                    </span>
+                                    <span class="fw-bold text-primary" th:text="${t.formattedConverted}">USD 30</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h3 class="h6 fw-bold" th:text="#{tourism.outCityTitle}">Out-of-City Excursions</h3>
+                        <ul class="list-unstyled small d-grid gap-2 mb-0">
+                            <li th:each="t : ${summary.tourism.outOfCityTours}" class="p-2 rounded border bg-light">
+                                <div class="fw-semibold" th:text="${t.name}">Agra</div>
+                                <div th:if="${!#strings.isEmpty(t.description)}" class="text-muted mt-1" th:text="${t.description}">Desc</div>
+                                <div class="d-flex flex-wrap justify-content-between gap-1 mt-1">
+                                    <span>
+                                        <span class="badge badge-value" th:text="'Recovery: ' + ${t.recoveryLevel}">MODERATE</span>
+                                        <span th:if="${!#strings.isEmpty(t.duration)}" class="badge bg-white text-dark border ms-1" th:text="${t.duration}">Full day</span>
+                                    </span>
+                                    <span class="fw-bold text-primary" th:text="${t.formattedConverted}">USD 110</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h3 class="h6 fw-bold" th:text="#{tourism.staysTitle}">Nearby Stays &amp; Transfers</h3>
+                        <ul class="list-unstyled small d-grid gap-2 mb-0">
+                            <li th:each="s : ${summary.tourism.stays}" class="p-2 rounded border bg-light">
+                                <div class="fw-semibold" th:text="${s.name}">Stay</div>
+                                <div class="text-muted" th:text="${s.distanceKm} + ' km · ' + ${s.formattedConverted} + '/night'">1 km</div>
+                            </li>
+                            <li class="p-2 rounded border border-primary bg-white fw-semibold" th:text="#{tourism.wheelchairTransfer}">
+                                Wheelchair-friendly Airport Transfer Available
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/cookie-notice :: cookieNotice}"></div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

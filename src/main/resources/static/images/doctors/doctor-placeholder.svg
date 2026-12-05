@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Doctor Avatar">
+  <rect width="240" height="240" rx="24" fill="#E0F2FE"/>
+  <circle cx="120" cy="88" r="40" fill="#172554"/>
+  <path d="M46 210c0-40 33-68 74-68s74 28 74 68" fill="#2563EB"/>
+  <circle cx="120" cy="184" r="10" fill="#C5A46D"/>
+</svg>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${currentLang}" th:dir="${isRtl} ? 'rtl' : 'ltr'">
+<head th:replace="~{fragments/head :: head(#{tours.pageTitle})}"></head>
+<body class="d-flex min-vh-100">
+
+<div th:replace="~{fragments/admin-sidebar :: sidebar('tours')}"></div>
+
+<main class="flex-grow-1 cj-admin-main p-4 p-lg-5">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1" th:text="#{tours.pageTitle}">City Tours Management</h1>
+            <p class="small text-muted mb-0" th:text="#{tours.subtitle}">
+                Create, edit, activate, or remove sightseeing tours linked to medical destination cities.
+            </p>
+        </div>
+        <a th:if="${editing}" th:href="@{/admin/tours}" class="btn btn-outline-navy btn-sm" th:text="#{tours.addNewMode}">
+            + Add New Tour
+        </a>
+    </div>
+
+    <div th:if="${tourSuccess}" class="alert cj-alert-success p-3 mb-4" role="status" th:text="${tourSuccess}">Saved</div>
+
+    <!-- Add / Edit Form Card -->
+    <div class="cj-card p-4 mb-4">
+        <h2 class="h5 fw-bold mb-3" th:text="${editing ? #messages.msg('tours.editHeading') : #messages.msg('tours.addHeading')}">
+            Add City Tour
+        </h2>
+        <form th:action="@{/admin/tours/save}" th:object="${tourForm}" method="post" class="row g-3">
+            <input type="hidden" th:field="*{id}">
+
+            <div class="col-md-4">
+                <label for="t-city" class="form-label small fw-semibold" th:text="#{tours.colCity}">City</label>
+                <select id="t-city" class="form-select form-select-sm" th:field="*{cityId}" required>
+                    <option value="" th:text="#{tours.selectCity}">-- Select city --</option>
+                    <option th:each="c : ${cities}" th:value="${c.id}" th:text="${c.name}">Delhi</option>
+                </select>
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('cityId')}" th:errors="*{cityId}">Error</div>
+            </div>
+
+            <div class="col-md-4">
+                <label for="t-name" class="form-label small fw-semibold" th:text="#{tours.colName}">Tour Name</label>
+                <input id="t-name" type="text" class="form-control form-control-sm" th:field="*{name}" required>
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Error</div>
+            </div>
+
+            <div class="col-md-4">
+                <label for="t-duration" class="form-label small fw-semibold" th:text="#{tours.durationLabel}">Duration</label>
+                <input id="t-duration" type="text" class="form-control form-control-sm" th:field="*{duration}" placeholder="e.g. Half day (4 hours)">
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('duration')}" th:errors="*{duration}">Error</div>
+            </div>
+
+            <div class="col-md-3">
+                <label for="t-type" class="form-label small fw-semibold" th:text="#{tours.colType}">Type</label>
+                <select id="t-type" class="form-select form-select-sm" th:field="*{type}" required>
+                    <option th:each="tp : ${tourTypes}"
+                            th:value="${tp}"
+                            th:text="${tp.name() == 'IN_CITY' ? #messages.msg('tours.typeInCity') : #messages.msg('tours.typeOutOfCity')}">
+                        In city
+                    </option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label for="t-recovery" class="form-label small fw-semibold" th:text="#{tours.colRecovery}">Recovery Level</label>
+                <select id="t-recovery" class="form-select form-select-sm" th:field="*{recoveryLevel}" required>
+                    <option th:each="lv : ${recoveryLevels}"
+                            th:value="${lv}"
+                            th:text="${lv.name() == 'LIGHT' ? #messages.msg('tours.recoveryLight') : (lv.name() == 'MODERATE' ? #messages.msg('tours.recoveryModerate') : #messages.msg('tours.recoveryActive'))}">
+                        Light
+                    </option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label for="t-price" class="form-label small fw-semibold" th:text="#{tours.colPrice}">Price (INR)</label>
+                <input id="t-price" type="number" min="0" class="form-control form-control-sm" th:field="*{priceInr}" required>
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('priceInr')}" th:errors="*{priceInr}">Error</div>
+            </div>
+
+            <div class="col-md-3 d-flex align-items-end gap-3 pb-1">
+                <div class="form-check">
+                    <input id="t-active" class="form-check-input" type="checkbox" th:field="*{active}">
+                    <label for="t-active" class="form-check-label small fw-semibold" th:text="#{tours.colActive}">Active</label>
+                </div>
+                <div class="form-check">
+                    <input id="t-companion" class="form-check-input" type="checkbox" th:field="*{companionFriendly}">
+                    <label for="t-companion" class="form-check-label small" th:text="#{tourism.companionFriendly}">Companion tour</label>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <label for="t-desc" class="form-label small fw-semibold" th:text="#{tours.descriptionLabel}">Short Description</label>
+                <textarea id="t-desc" rows="2" class="form-control form-control-sm" th:field="*{description}" placeholder="Wheelchair-accessible sightseeing overview..."></textarea>
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Error</div>
+            </div>
+
+            <div class="col-12 d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm px-4"
+                        th:text="${editing ? #messages.msg('tours.saveChanges') : #messages.msg('tours.saveNew')}">
+                    Save Tour
+                </button>
+                <a th:if="${editing}" th:href="@{/admin/tours}" class="btn btn-outline-navy btn-sm" th:text="#{tours.cancelEdit}">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Filter & Search Bar -->
+    <div class="cj-card p-3 mb-4">
+        <form th:action="@{/admin/tours}" method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label for="f-q" class="form-label small fw-semibold" th:text="#{tours.searchLabel}">Search</label>
+                <input id="f-q" name="q" type="text" class="form-control form-control-sm"
+                       th:value="${q}" th:placeholder="#{tours.searchPlaceholder}">
+            </div>
+            <div class="col-md-3">
+                <label for="f-city" class="form-label small fw-semibold" th:text="#{tours.filterCity}">Filter by City</label>
+                <select id="f-city" name="cityId" class="form-select form-select-sm">
+                    <option value="" th:text="#{tours.allCities}">All Cities</option>
+                    <option th:each="c : ${cities}" th:value="${c.id}" th:text="${c.name}" th:selected="${c.id == cityId}">Delhi</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="f-type" class="form-label small fw-semibold" th:text="#{tours.filterType}">Filter by Type</label>
+                <select id="f-type" name="type" class="form-select form-select-sm">
+                    <option value="" th:text="#{tours.allTypes}">All Types</option>
+                    <option value="IN_CITY" th:selected="${type == 'IN_CITY'}" th:text="#{tours.typeInCity}">In city</option>
+                    <option value="OUT_OF_CITY" th:selected="${type == 'OUT_OF_CITY'}" th:text="#{tours.typeOutOfCity}">Out of city</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-1">
+                <button type="submit" class="btn btn-primary btn-sm flex-grow-1" th:text="#{tours.filterBtn}">Filter</button>
+                <a th:href="@{/admin/tours}" class="btn btn-outline-navy btn-sm" th:text="#{tours.resetBtn}">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Tours Table -->
+    <div class="cj-card p-3">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                <tr>
+                    <th th:text="#{tours.colCity}">City</th>
+                    <th th:text="#{tours.colName}">Tour name</th>
+                    <th th:text="#{tours.colType}">Type</th>
+                    <th th:text="#{tours.colRecovery}">Recovery level</th>
+                    <th th:text="#{tours.colPrice}">Price (INR)</th>
+                    <th th:text="#{tours.colActive}">Active</th>
+                    <th th:text="#{tours.colActions}">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(tours)}">
+                    <td colspan="7" class="text-center text-muted py-4" th:text="#{tours.empty}">No city tours match your filters.</td>
+                </tr>
+                <tr th:each="t : ${tours}">
+                    <td class="small">
+                        <a th:href="@{/admin/cities/{id}(id=${t.city.id})}" class="fw-semibold text-decoration-none" th:text="${t.city.name}">Delhi</a>
+                    </td>
+                    <td>
+                        <div class="fw-semibold" th:text="${t.name}">Red Fort Tour</div>
+                        <div class="small text-muted" th:if="${!#strings.isEmpty(t.duration)}" th:text="${t.duration}">Half day</div>
+                        <div class="small text-muted" th:if="${!#strings.isEmpty(t.description)}" th:text="${t.description}">Short description</div>
+                    </td>
+                    <td>
+                        <span class="badge badge-value"
+                              th:text="${t.type.name() == 'IN_CITY' ? #messages.msg('tours.typeInCity') : #messages.msg('tours.typeOutOfCity')}">
+                            In city
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge badge-standard"
+                              th:text="${t.recoveryLevel.name() == 'LIGHT' ? #messages.msg('tours.recoveryLight') : (t.recoveryLevel.name() == 'MODERATE' ? #messages.msg('tours.recoveryModerate') : #messages.msg('tours.recoveryActive'))}">
+                            Light
+                        </span>
+                    </td>
+                    <td class="fw-semibold text-nowrap" th:text="${'INR ' + #numbers.formatInteger(t.priceInr, 1, 'COMMA')}">INR 2,200</td>
+                    <td>
+                        <span th:if="${t.active}" class="badge bg-success" th:text="#{tours.activeYes}">Active</span>
+                        <span th:unless="${t.active}" class="badge bg-secondary" th:text="#{tours.activeNo}">Inactive</span>
+                    </td>
+                    <td class="text-nowrap">
+                        <div class="d-flex gap-1">
+                            <a th:href="@{/admin/tours(editId=${t.id}, cityId=${cityId}, type=${type}, q=${q})}"
+                               class="btn btn-outline-navy btn-sm" th:text="#{tours.editBtn}">Edit</a>
+                            <form th:action="@{/admin/tours/{id}/delete(id=${t.id})}" method="post" class="d-inline cj-tour-delete-form">
+                                <button type="button"
+                                        class="btn btn-outline-danger btn-sm cj-delete-tour-trigger"
+                                        th:attr="data-tour-name=${t.name}"
+                                        th:text="#{tours.deleteBtn}">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<!-- Bootstrap Confirmation Modal for Tour Delete -->
+<div class="modal fade" id="delete-tour-modal" tabindex="-1" aria-labelledby="delete-tour-modal-label" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5 fw-bold" id="delete-tour-modal-label" th:text="#{tours.deleteConfirmTitle}">Confirm Delete</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-1" th:text="#{tours.deleteConfirmMessage}">Delete this tour? This cannot be undone.</p>
+                <p class="small text-muted fw-semibold mb-0" id="delete-tour-modal-name"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-navy btn-sm" data-bs-dismiss="modal" th:text="#{tours.cancelEdit}">Cancel</button>
+                <button type="button" class="btn btn-danger btn-sm" id="confirm-delete-tour-btn" th:text="#{tours.deleteBtn}">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/admin-tours.js}"></script>
+</body>
+</html>

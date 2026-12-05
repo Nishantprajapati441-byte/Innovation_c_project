@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:lang="${currentLang}"
+      th:dir="${isRtl} ? 'rtl' : 'ltr'">
+<head th:replace="~{fragments/head :: head(#{nav.contact})}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+    <section class="cj-hero py-4">
+        <div class="container">
+            <h1 class="h2 fw-bold text-white mb-1" th:text="#{nav.contact}">Contact</h1>
+        </div>
+    </section>
+
+    <section class="py-5">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="cj-card p-4 h-100">
+                        <h2 class="h5 fw-bold mb-3">International Patient Coordination Desk</h2>
+                        <ul class="list-unstyled small d-grid gap-2 mb-4">
+                            <li><strong>Email:</strong> <span th:text="${siteSetting.supportEmail}">care@carejourney.in</span></li>
+                            <li><strong>WhatsApp (24/7):</strong> <span th:text="${siteSetting.whatsappNumber}">+919800000000</span></li>
+                            <li th:if="${siteSetting.supportPhone != null}"><strong>Phone:</strong> <span th:text="${siteSetting.supportPhone}">+91 11 4000 0000</span></li>
+                            <li th:if="${siteSetting.officeAddress != null}"><strong>Office:</strong> <span th:text="${siteSetting.officeAddress}">New Delhi, India</span></li>
+                        </ul>
+                        <a class="btn btn-primary" th:href="@{/quote}" th:text="#{nav.requestQuote}">Request quote</a>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="cj-card p-4 h-100">
+                        <h2 class="h5 fw-bold mb-3">Data &amp; Privacy Inquiries</h2>
+                        <p class="small cj-prose mb-3">
+                            To request deletion of your quote inquiry or uploaded medical report, email
+                            <strong th:text="${siteSetting.supportEmail}">care@carejourney.in</strong> with the subject line
+                            <code>Delete My Data</code> and the contact email/WhatsApp you used when submitting your request.
+                        </p>
+                        <a class="btn btn-outline-navy btn-sm" th:href="@{/privacy}" th:text="#{footer.privacy}">Privacy Policy</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/cookie-notice :: cookieNotice}"></div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Sample Partner Hospital Building">
+  <rect width="800" height="450" fill="#E0F2FE"/>
+  <rect x="120" y="90" width="560" height="300" rx="16" fill="#FFFFFF" stroke="#172554" stroke-width="4"/>
+  <rect x="355" y="45" width="90" height="60" rx="8" fill="#172554"/>
+  <rect x="392" y="57" width="16" height="36" rx="2" fill="#C5A46D"/>
+  <rect x="382" y="67" width="36" height="16" rx="2" fill="#C5A46D"/>
+  <g fill="#E0F2FE" stroke="#2563EB" stroke-width="2">
+    <rect x="165" y="135" width="85" height="55" rx="6"/>
+    <rect x="280" y="135" width="85" height="55" rx="6"/>
+    <rect x="435" y="135" width="85" height="55" rx="6"/>
+    <rect x="550" y="135" width="85" height="55" rx="6"/>
+    <rect x="165" y="215" width="85" height="55" rx="6"/>
+    <rect x="280" y="215" width="85" height="55" rx="6"/>
+    <rect x="435" y="215" width="85" height="55" rx="6"/>
+    <rect x="550" y="215" width="85" height="55" rx="6"/>
+  </g>
+  <rect x="345" y="305" width="110" height="85" rx="6" fill="#2563EB"/>
+  <rect x="0" y="390" width="800" height="60" fill="#172554"/>
+  <text x="400" y="426" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="18" font-weight="600">CareJourney India — Sample Partner Hospital</text>
+</svg>

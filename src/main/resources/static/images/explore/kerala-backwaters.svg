@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-label="Kerala Backwaters and Hills">
+  <rect width="320" height="180" fill="#E0F2FE"/>
+  <path d="M0 112 Q80 82 160 108 T320 96 V180 H0 Z" fill="#2563EB" opacity="0.28"/>
+  <path d="M104 134 C128 118 192 118 216 134 L196 144 H124 Z" fill="#C5A46D" stroke="#172554" stroke-width="2"/>
+  <rect x="134" y="102" width="52" height="22" rx="8" fill="#FFFFFF" stroke="#172554" stroke-width="2"/>
+  <circle cx="56" cy="54" r="18" fill="#C5A46D"/>
+</svg>

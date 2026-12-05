@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-label="Bangalore Garden and Royal Palace">
+  <rect width="320" height="180" fill="#E0F2FE"/>
+  <rect y="138" width="320" height="42" fill="#172554"/>
+  <rect x="76" y="76" width="168" height="62" rx="6" fill="#FFFFFF" stroke="#172554" stroke-width="2.5"/>
+  <path d="M126 76 C126 48 194 48 194 76 Z" fill="#C5A46D" stroke="#172554" stroke-width="2"/>
+  <circle cx="46" cy="116" r="24" fill="#16A34A" opacity="0.75"/>
+  <circle cx="274" cy="116" r="24" fill="#16A34A" opacity="0.75"/>
+</svg>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" dir="ltr">
+<head th:replace="~{fragments/head :: head('Bulk Hospital Import')}"></head>
+<body class="d-flex min-vh-100">
+
+<div th:replace="~{fragments/admin-sidebar :: sidebar('hospitals')}"></div>
+
+<main class="flex-grow-1 cj-admin-main p-4 p-lg-5">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+        <div>
+            <a th:href="@{/admin/hospitals}" class="small text-decoration-none">&larr; Back to Hospitals</a>
+            <h1 class="h3 fw-bold mt-1 mb-0">Bulk CSV Hospital Import</h1>
+        </div>
+        <a th:href="@{/admin/hospitals/import/template.csv}" class="btn btn-outline-navy btn-sm">
+            <i class="bi bi-download me-1"></i>Download CSV Template
+        </a>
+    </div>
+
+    <div th:if="${importError}" class="alert cj-alert-error p-3 mb-4" th:text="${importError}">Error</div>
+
+    <div class="cj-card p-4 mb-4">
+        <form th:action="@{/admin/hospitals/import/preview}" method="post" enctype="multipart/form-data" class="row g-3 align-items-end">
+            <div class="col-md-8">
+                <label for="csv-file" class="form-label small fw-semibold">Upload CSV File</label>
+                <input id="csv-file" name="csvFile" type="file" accept=".csv,text/csv" class="form-control" required>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary w-100">Preview &amp; Validate Rows</button>
+            </div>
+        </form>
+    </div>
+
+    <div th:if="${previewRows != null}" class="cj-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h6 fw-bold mb-0">
+                Preview Results (Valid rows: <span th:text="${validCount}">0</span> / <span th:text="${#lists.size(previewRows)}">0</span>)
+            </h2>
+            <form th:if="${validCount > 0}" th:action="@{/admin/hospitals/import/commit}" method="post">
+                <button type="submit" class="btn btn-primary btn-sm">Import Valid Rows</button>
+            </form>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Row</th>
+                    <th>Name</th>
+                    <th>City</th>
+                    <th>JCI / NABH</th>
+                    <th>Rating</th>
+                    <th>Beds</th>
+                    <th>Status</th>
+                    <th>Knee / Heart Range (INR)</th>
+                    <th>On Request</th>
+                    <th>Source Note</th>
+                    <th>Validation</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${previewRows}">
+                    <td th:text="${r.rowNumber}">2</td>
+                    <td class="fw-semibold" th:text="${r.name}">Hospital</td>
+                    <td th:text="${r.cityName}">Delhi</td>
+                    <td th:text="${(r.jci ? 'JCI ' : '') + (r.nabh ? 'NABH' : '')}">JCI</td>
+                    <td th:text="${r.rating}">4.8</td>
+                    <td th:text="${r.beds}">200</td>
+                    <td th:text="${r.status}">PUBLISHED</td>
+                    <td class="small">
+                        <span th:if="${r.kneePriceInr != null}" th:text="${'Knee: ' + r.kneePriceInr + (r.kneePriceMaxInr != null ? '-' + r.kneePriceMaxInr : '')}">Knee</span>
+                        <span th:if="${r.heartPriceInr != null}" th:text="${' | Heart: ' + r.heartPriceInr + (r.heartPriceMaxInr != null ? '-' + r.heartPriceMaxInr : '')}">Heart</span>
+                    </td>
+                    <td th:text="${r.priceOnRequest ? 'Yes' : 'No'}">No</td>
+                    <td class="small text-muted" th:text="${r.sourceNote}">Note</td>
+                    <td>
+                        <span th:if="${r.valid}" class="badge bg-success">Valid</span>
+                        <span th:unless="${r.valid}" class="text-danger small fw-semibold" th:text="${#strings.listJoin(r.errors, '; ')}">Errors</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

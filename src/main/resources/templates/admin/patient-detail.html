@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${currentLang}" th:dir="${isRtl} ? 'rtl' : 'ltr'">
+<head th:replace="~{fragments/head :: head('Patient Request Detail')}"></head>
+<body class="d-flex flex-column flex-lg-row min-vh-100">
+
+<div th:replace="~{fragments/admin-sidebar :: sidebar('patients')}"></div>
+
+<main class="flex-grow-1 cj-admin-main p-4 p-lg-5">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+        <div>
+            <a th:href="@{/admin/patients}" class="small text-decoration-none">&larr; Back to Patient Requests</a>
+            <h1 class="h3 fw-bold mt-1 mb-0" th:text="${'Request #' + req.id + ' — ' + req.name}">Request #1</h1>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="badge rounded-pill badge-standard px-3 py-2" th:text="${req.status}">NEW</span>
+            <a th:href="@{/admin/patients/{id}/edit(id=${req.id})}" class="btn btn-primary btn-sm" th:text="#{patients.editBtn}">Edit</a>
+            <form th:action="@{/admin/patients/{id}/delete(id=${req.id})}" method="post" class="d-inline">
+                <button type="button"
+                        class="btn btn-outline-danger btn-sm cj-delete-patient-trigger"
+                        th:attr="data-patient-id=${req.id}"
+                        th:text="#{patients.deleteBtn}">Delete</button>
+            </form>
+        </div>
+    </div>
+
+    <div th:if="${savedSuccess}" class="alert cj-alert-success p-3 mb-4" role="status">
+        Patient request saved successfully.
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="cj-card p-4 h-100">
+                <h2 class="h6 fw-bold mb-3">Submitted Inquiry Details</h2>
+                <dl class="row small mb-0">
+                    <dt class="col-sm-4 text-muted">Submitted At</dt>
+                    <dd class="col-sm-8" th:text="${req.createdAt}">2026-12-04</dd>
+
+                    <dt class="col-sm-4 text-muted" th:if="${req.lastEditedAt != null}" th:text="#{patients.lastEdited}">Last Edited</dt>
+                    <dd class="col-sm-8" th:if="${req.lastEditedAt != null}" th:text="${#temporals.format(req.lastEditedAt, 'yyyy-MM-dd HH:mm:ss')}">2026-12-04 16:40</dd>
+
+                    <dt class="col-sm-4 text-muted" th:if="${req.lastEditedBy != null}" th:text="#{patients.lastEditedBy}">Last Edited By</dt>
+                    <dd class="col-sm-8" th:if="${req.lastEditedBy != null}" th:text="${req.lastEditedBy}">admin@carejourney.in</dd>
+
+                    <dt class="col-sm-4 text-muted">Patient Name</dt>
+                    <dd class="col-sm-8 fw-semibold" th:text="${req.name}">Name</dd>
+
+                    <dt class="col-sm-4 text-muted">Contact (Email / WhatsApp)</dt>
+                    <dd class="col-sm-8" th:text="${req.contact}">Contact</dd>
+
+                    <dt class="col-sm-4 text-muted">Country &amp; Region</dt>
+                    <dd class="col-sm-8" th:text="${req.country + (req.countryCode != null ? ' [' + req.countryCode + ']' : '') + ' (' + req.region.code + ')'}">Kenya [KE]</dd>
+
+                    <dt class="col-sm-4 text-muted">Preferred Currency</dt>
+                    <dd class="col-sm-8" th:text="${req.currency}">USD</dd>
+
+                    <dt class="col-sm-4 text-muted">Treatment</dt>
+                    <dd class="col-sm-8" th:text="${req.treatment != null ? req.treatment.name : 'General Inquiry'}">Treatment</dd>
+
+                    <dt class="col-sm-4 text-muted">Preferred Hospitals (in order)</dt>
+                    <dd class="col-sm-8">
+                        <ol th:if="${!#lists.isEmpty(req.preferredHospitals)}" class="mb-0 ps-3">
+                            <li th:each="ph : ${req.preferredHospitals}" th:text="${ph.hospital.name}">Hospital</li>
+                        </ol>
+                        <span th:if="${#lists.isEmpty(req.preferredHospitals)}"
+                              th:text="${req.hospital != null ? req.hospital.name : 'No preference selected'}">No preference</span>
+                    </dd>
+
+                    <dt class="col-sm-4 text-muted" th:if="${req.externalHospitalPreference != null and !#strings.isEmpty(req.externalHospitalPreference)}">External Hospital Preference</dt>
+                    <dd class="col-sm-8" th:if="${req.externalHospitalPreference != null and !#strings.isEmpty(req.externalHospitalPreference)}">
+                        <span th:text="${req.externalHospitalPreference}">External Hospital</span>
+                        <span class="badge bg-secondary-subtle text-secondary-emphasis ms-1">External Place Data · Not Verified by CareJourney (preference only)</span>
+                    </dd>
+
+                    <dt class="col-sm-4 text-muted">Planned Days in India</dt>
+                    <dd class="col-sm-8" th:text="${req.days + ' days'}">10 days</dd>
+
+                    <dt class="col-sm-4 text-muted">Selected Add-ons</dt>
+                    <dd class="col-sm-8" th:text="${req.addons != null ? req.addons : 'None'}">None</dd>
+
+                    <dt class="col-sm-4 text-muted">Patient Notes</dt>
+                    <dd class="col-sm-8" th:text="${req.notes != null ? req.notes : '—'}">—</dd>
+
+                    <dt class="col-sm-4 text-muted">Medical Report (Private)</dt>
+                    <dd class="col-sm-8">
+                        <a th:if="${req.reportPath != null}"
+                           th:href="@{/admin/patients/{id}/report(id=${req.id})}"
+                           class="btn btn-outline-navy btn-sm">
+                            <i class="bi bi-file-earmark-medical me-1"></i>Download Report
+                        </a>
+                        <span th:unless="${req.reportPath != null}" class="text-muted">No file uploaded</span>
+                        <div class="small text-muted mt-1">
+                            Stored privately inside CareJourney. Preferred hospitals do not receive automatic copies; manual coordinator consent is required before sharing.
+                        </div>
+                    </dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="cj-card p-4">
+                <h2 class="h6 fw-bold mb-3">Coordinator Workflow</h2>
+                <form th:action="@{/admin/patients/{id}/update(id=${req.id})}" method="post" class="d-grid gap-3">
+                    <div>
+                        <label for="req-status" class="form-label small fw-semibold">Case Status</label>
+                        <select id="req-status" name="status" class="form-select">
+                            <option th:each="s : ${statuses}"
+                                    th:value="${s.name()}"
+                                    th:text="${s.name()}"
+                                    th:selected="${s == req.status}">NEW</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="req-admin-notes" class="form-label small fw-semibold">Internal Admin Notes</label>
+                        <textarea id="req-admin-notes" name="adminNotes" rows="5" class="form-control" th:text="${req.adminNotes}"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save Status &amp; Notes</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Optional Explore India Travel Plan & Itinerary -->
+    <div th:if="${travelPlan != null}" class="cj-card p-4 mt-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h2 class="h6 fw-bold mb-1">Optional Explore India Travel Plan &amp; Budget</h2>
+                <div class="small text-muted">
+                    Saved separately from hospital treatment costs; travel details are never sent automatically to external providers.
+                </div>
+            </div>
+            <span th:if="${travelPlan.provisionalSchedule}" class="badge badge-premium">Provisional Schedule</span>
+        </div>
+
+        <div class="row g-3 small mb-3">
+            <div class="col-md-3">
+                <div class="text-muted">Travellers</div>
+                <div class="fw-semibold">
+                    <span th:text="${travelPlan.travellerCount}">1</span> Patient(s) ·
+                    <span th:text="${travelPlan.companionCount}">0</span> Companion(s)
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-muted">Medical / Sightseeing Window</div>
+                <div class="fw-semibold">
+                    <span th:text="${travelPlan.treatmentStartDate != null ? travelPlan.treatmentStartDate + ' to ' + travelPlan.treatmentEndDate : 'Unconfirmed medical dates'}">—</span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-muted">Travel &amp; Accommodation Tiers</div>
+                <div class="fw-semibold" th:text="${travelPlan.budgetTier + ' / ' + travelPlan.accommodationTier}">STANDARD / STANDARD</div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-muted">Estimated Tourism Budget</div>
+                <div class="fw-bold text-primary" th:text="${travelBudgetConverted != null ? travelBudgetConverted : '—'}">USD 0</div>
+                <div class="text-muted" th:text="${travelBudgetInr != null ? travelBudgetInr : ''}">INR 0</div>
+            </div>
+        </div>
+
+        <div class="mb-3 small" th:if="${!#lists.isEmpty(travelDestinations)}">
+            <span class="text-muted fw-semibold me-2">Selected Destinations:</span>
+            <span th:each="dest : ${travelDestinations}" class="badge badge-value me-1" th:text="${dest}">india-gate-delhi</span>
+        </div>
+
+        <div class="mb-3 small" th:if="${travelPlan.travelPreferences != null}">
+            <span class="text-muted fw-semibold me-2">Travel Preferences:</span>
+            <span th:text="${travelPlan.travelPreferences}">Gentle pace</span>
+        </div>
+
+        <div class="table-responsive" th:if="${!#lists.isEmpty(travelItinerary)}">
+            <table class="table table-sm align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Day</th>
+                    <th>Schedule Type</th>
+                    <th>Title</th>
+                    <th>Notes</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="day : ${travelItinerary}">
+                    <td class="fw-semibold" th:text="${'Day ' + day.dayNumber + (day.date != null ? ' (' + day.date + ')' : '')}">Day 1</td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${day.medicallyRestricted ? 'badge-premium' : 'badge-standard'}"
+                              th:text="${day.dayType}">ARRIVAL</span>
+                    </td>
+                    <td th:text="${day.title}">Arrival</td>
+                    <td class="small text-muted" th:text="${day.notes}">Notes</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<!-- Single Patient Delete Confirmation Modal -->
+<div class="modal fade" id="delete-patient-modal" tabindex="-1" aria-labelledby="delete-patient-modal-label" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5 fw-bold" id="delete-patient-modal-label" th:text="#{patients.deleteConfirmTitle}">Delete Patient Request</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-1" th:text="#{patients.deleteConfirmMessage}">
+                    This permanently removes the patient's data, preferred hospital links, and uploaded medical report file from disk.
+                </p>
+                <p class="small text-muted fw-semibold mb-0" id="delete-patient-modal-target"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-navy btn-sm" data-bs-dismiss="modal" th:text="#{tours.cancelEdit}">Cancel</button>
+                <button type="button" class="btn btn-danger btn-sm" id="confirm-delete-patient-btn" th:text="#{patients.deleteBtn}">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/admin-patients.js}"></script>
+</body>
+</html>

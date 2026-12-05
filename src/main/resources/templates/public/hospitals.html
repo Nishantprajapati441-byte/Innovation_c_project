@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:lang="${currentLang}"
+      th:dir="${isRtl} ? 'rtl' : 'ltr'">
+<head th:replace="~{fragments/head :: head(#{nav.hospitals})}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1"
+      id="finder-root"
+      th:attr="data-currency=${activeCurrency},
+               data-region=${activeRegion.code},
+               data-initial-city=${selectedCity},
+               data-initial-treatment=${selectedTreatment},
+               data-initial-category=${selectedCategory},
+               data-msg-city-prompt=#{finder.cityPrompt},
+               data-msg-loading=#{finder.loading},
+               data-msg-empty=#{finder.empty},
+               data-msg-error=#{finder.error},
+               data-msg-request-quote=#{nav.requestQuote},
+               data-msg-view-details=#{finder.viewDetails},
+               data-msg-beds=#{finder.beds},
+               data-msg-sample=#{finder.sampleTag},
+               data-msg-you-save=#{comparison.youSave('')},
+               data-msg-home-cost=#{comparison.homeCost},
+               data-msg-india-cost=#{comparison.indiaBest},
+               data-msg-wheelchair-transfer=#{tourism.wheelchairTransfer},
+               data-msg-companion-tag=#{tourism.companionFriendly},
+               data-msg-show-map=#{finder.showMap},
+               data-msg-hide-map=#{finder.hideMap},
+               data-msg-map-no-coords=#{finder.mapNoCoords}">
+
+    <!-- Page Banner -->
+    <section class="cj-hero py-4">
+        <div class="container">
+            <h1 class="h2 fw-bold text-white mb-1" th:text="#{finder.title}">Find Accredited Hospitals by City</h1>
+            <p class="text-white-50 mb-0 cj-prose" th:text="#{finder.subtitle}">
+                Start by selecting your destination city to view live pricing, auto-assigned categories, cost savings, and recovery tourism.
+            </p>
+        </div>
+    </section>
+
+    <!-- Prominent City Search + Filter Controls -->
+    <section class="py-4 border-bottom bg-white">
+        <div class="container">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-5 position-relative">
+                    <label for="finder-city-search" class="form-label fw-semibold" th:text="#{finder.citySearchLabel}">Search Any Indian City</label>
+                    <div class="input-group">
+                        <input id="finder-city-search"
+                               type="search"
+                               class="form-control"
+                               th:placeholder="#{finder.citySearchPlaceholder}"
+                               autocomplete="off">
+                        <button id="finder-city-search-btn" type="button" class="btn btn-primary" th:text="#{finder.searchBtn}">Search</button>
+                    </div>
+                    <div id="finder-city-suggestions"
+                         class="list-group position-absolute w-100 shadow-sm d-none"
+                         style="z-index: 1050; top: 100%;"
+                         aria-label="City autocomplete suggestions"></div>
+                </div>
+                <div class="col-md-3">
+                    <label for="finder-city" class="form-label fw-semibold" th:text="#{finder.selectCityLabel}">1. Select City</label>
+                    <select id="finder-city" class="form-select">
+                        <option value="" th:text="#{finder.chooseCityPlaceholder}">-- Choose a city --</option>
+                        <option th:each="c : ${publishedCities}"
+                                th:value="${c.slug}"
+                                th:text="${c.name}"
+                                th:selected="${c.slug == selectedCity}">Delhi</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="finder-treatment" class="form-label fw-semibold" th:text="#{finder.filterTreatment}">2. Treatment</label>
+                    <select id="finder-treatment" class="form-select">
+                        <option value="" th:text="#{finder.allTreatments}">All Treatments</option>
+                        <optgroup th:each="entry : ${groupedTreatments}"
+                                  th:label="${entry.key.getLocalizedLabel(currentLang)}">
+                            <option th:each="t : ${entry.value}"
+                                    th:value="${t.slug}"
+                                    th:text="${t.getLocalizedName(currentLang)}"
+                                    th:selected="${t.slug == selectedTreatment}">Knee Replacement</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="finder-category" class="form-label fw-semibold" th:text="#{finder.filterCategory}">3. Category</label>
+                    <select id="finder-category" class="form-select">
+                        <option value="" th:text="#{finder.allCategories}">All Categories</option>
+                        <option value="PREMIUM" th:selected="${selectedCategory == 'PREMIUM'}" th:text="#{categories.premium}">Premium (JCI)</option>
+                        <option value="STANDARD" th:selected="${selectedCategory == 'STANDARD'}" th:text="#{categories.standard}">Standard (NABH 4.5+)</option>
+                        <option value="VALUE" th:selected="${selectedCategory == 'VALUE'}" th:text="#{categories.value}">Value</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- City-First Empty Gate, Interactive Map & Discovery Container -->
+    <section class="py-5">
+        <div class="container">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <h2 class="h4 fw-bold mb-0" id="finder-city-heading" th:text="#{finder.mapTitle}">Hospital Locations Map</h2>
+                <div class="d-flex flex-wrap align-items-center gap-2 small">
+                    <button type="button"
+                            id="finder-map-toggle"
+                            class="btn btn-outline-navy btn-sm"
+                            aria-expanded="true"
+                            aria-controls="finder-map-panel">
+                        <i class="bi bi-map me-1" aria-hidden="true"></i>
+                        <span id="finder-map-toggle-label" th:text="#{finder.showMap}">Show Map View</span>
+                    </button>
+                    <button type="button"
+                            id="finder-list-focus-btn"
+                            class="btn btn-outline-navy btn-sm">
+                        <i class="bi bi-list-ul me-1" aria-hidden="true"></i>
+                        <span th:text="#{finder.listViewBtn}">List View</span>
+                    </button>
+                    <span class="text-muted d-none d-md-inline">
+                        <span th:text="#{preview.priceNote}">Approximate price in your currency. Final bill is in INR.</span>
+                        · Rates updated: <span th:text="${ratesUpdatedAt}">2026-12-05</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Interactive Map Panel (always available with default overview + city zoom + legend) -->
+            <div id="finder-map-panel" class="cj-card p-3 mb-4">
+                <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2 small">
+                    <div class="d-flex flex-wrap align-items-center gap-3">
+                        <span class="d-inline-flex align-items-center gap-1">
+                            <span class="rounded-circle d-inline-block" style="width: 11px; height: 11px; background: #2563EB; border: 2px solid #172554;"></span>
+                            <span th:text="#{finder.legendVerified}">CareJourney Verified Hospital</span>
+                        </span>
+                        <span class="d-inline-flex align-items-center gap-1">
+                            <span class="rounded-circle d-inline-block" style="width: 11px; height: 11px; background: #C5A46D; border: 2px solid #172554;"></span>
+                            <span th:text="#{finder.legendExternal}">External Place Data (Not Verified)</span>
+                        </span>
+                    </div>
+                    <span class="text-muted">
+                        <a href="https://www.geoapify.com/" target="_blank" rel="noopener noreferrer">Geoapify</a>
+                        &middot; &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>
+                    </span>
+                </div>
+                <div id="finder-map-empty" class="alert alert-light border small d-none mb-2" th:text="#{finder.mapNoCoords}">
+                    Map coordinates are not yet available for hospitals matching your filters.
+                </div>
+                <div id="finder-map" class="rounded border" style="height: 360px; width: 100%;" th:attr="aria-label=#{finder.mapTitle}"></div>
+            </div>
+
+            <!-- Shown until a city is searched or selected -->
+            <div id="finder-gate" class="cj-card p-5 text-center mb-4">
+                <i class="bi bi-geo-alt fs-1 cj-gold-icon" aria-hidden="true"></i>
+                <p class="h5 fw-bold mt-3 mb-0" th:text="#{finder.cityPrompt}">
+                    Select a city to see hospitals, prices and categories.
+                </p>
+            </div>
+
+            <!-- Loading / Error Alert -->
+            <div id="finder-status" class="d-none alert cj-card p-3 mb-4" role="status"></div>
+
+            <!-- CareJourney Verified Hospitals Section -->
+            <div id="finder-results" class="d-none mb-5">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                    <h3 class="h5 fw-bold mb-0">
+                        <i class="bi bi-patch-check-fill text-primary me-1" aria-hidden="true"></i>
+                        <span th:text="#{finder.verifiedSectionTitle}">CareJourney Verified Hospitals</span>
+                        <span class="badge rounded-pill badge-standard ms-1" id="finder-verified-count">0</span>
+                    </h3>
+                </div>
+
+                <!-- Transplant Legal Notice (shown when a transplant treatment is selected) -->
+                <div id="finder-transplant-notice" class="alert alert-warning d-none mb-3 small" role="note"></div>
+
+                <!-- Price Matrix Table -->
+                <div class="cj-card p-3 mb-4">
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0 text-nowrap" id="finder-table">
+                            <thead>
+                            <tr id="finder-table-head"></tr>
+                            </thead>
+                            <tbody id="finder-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Verified Hospital Cards -->
+                <div class="row g-4" id="finder-cards"></div>
+            </div>
+
+            <!-- External Geoapify Discovered Hospitals Section -->
+            <div id="finder-external-results" class="d-none">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                    <h3 class="h5 fw-bold mb-0">
+                        <i class="bi bi-geo-alt cj-gold-icon me-1" aria-hidden="true"></i>
+                        <span th:text="#{finder.externalSectionTitle}">External Discovered Hospitals (Geoapify Places)</span>
+                        <span class="badge rounded-pill badge-premium ms-1" id="finder-external-count">0</span>
+                    </h3>
+                    <span id="finder-external-cache-badge" class="badge bg-light text-dark border d-none">Cached</span>
+                </div>
+                <div class="alert alert-light border small mb-3" role="note" th:text="#{finder.externalDisclaimer}">
+                    External Place Data is provided by Geoapify and is not automatically verified by CareJourney. Pricing, accreditations, and treatment availability are not confirmed.
+                </div>
+                <div id="finder-external-error" class="alert alert-warning small d-none mb-3" role="alert"></div>
+                <div class="row g-3" id="finder-external-cards"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cost Comparison Section (Alternating Ice) -->
+    <section id="comparison-section" class="cj-section-ice py-5 d-none">
+        <div class="container">
+            <div class="cj-card p-4 p-md-5">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                    <div>
+                        <span class="badge rounded-pill badge-premium mb-2" th:text="#{comparison.badge}">Cost Comparison</span>
+                        <h2 class="h4 fw-bold mb-0" id="comparison-title">Cost Comparison</h2>
+                    </div>
+                    <div class="fs-4 fw-bold text-primary" id="comparison-savings"></div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-3 border bg-light">
+                            <div class="d-flex justify-content-between small fw-semibold mb-1">
+                                <span id="comp-home-label">Home Country</span>
+                                <span id="comp-home-price"></span>
+                            </div>
+                            <div class="progress" style="height: 16px;">
+                                <div class="progress-bar bg-secondary" style="width: 100%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-3 border bg-light">
+                            <div class="d-flex justify-content-between small fw-semibold mb-1">
+                                <span th:text="#{comparison.indiaBest}">Cheapest Published India Price</span>
+                                <span id="comp-india-price"></span>
+                            </div>
+                            <div class="progress" style="height: 16px;">
+                                <div id="comp-india-bar" class="progress-bar bg-primary" style="width: 20%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="small text-muted mt-3 mb-0" th:text="#{comparison.note}">
+                    Indicative averages. Final quote comes from the hospital after report review.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tourism Add-ons & Recovery Stays per City -->
+    <section id="tourism-section" class="py-5 d-none">
+        <div class="container">
+            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 mb-4">
+                <div>
+                    <h2 class="h4 fw-bold mb-1" id="tourism-title" th:text="#{tourism.heading}">Tourism Add-ons &amp; Recovery Stays</h2>
+                    <p class="small mb-0" th:text="#{tourism.subheading}">
+                        Curated sightseeing in and around your hospital city, labeled by recovery stage, plus companion tours and accessible airport transfers.
+                    </p>
+                </div>
+                <span class="badge rounded-pill badge-value px-3 py-2" th:text="#{tourism.wheelchairTransfer}">
+                    Wheelchair-friendly Airport Transfer Available
+                </span>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="cj-card p-4 h-100">
+                        <h3 class="h6 fw-bold mb-3" th:text="#{tourism.inCityTitle}">In-City Sightseeing</h3>
+                        <ul class="list-unstyled d-grid gap-2 mb-0" id="tourism-in-city"></ul>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="cj-card p-4 h-100">
+                        <h3 class="h6 fw-bold mb-3" th:text="#{tourism.outCityTitle}">Out-of-City Excursions</h3>
+                        <ul class="list-unstyled d-grid gap-2 mb-0" id="tourism-out-city"></ul>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="cj-card p-4 h-100">
+                        <h3 class="h6 fw-bold mb-3" th:text="#{tourism.staysTitle}">Nearby Stays &amp; Transfers</h3>
+                        <ul class="list-unstyled d-grid gap-2 mb-0" id="tourism-stays"></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/cookie-notice :: cookieNotice}"></div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script th:src="@{/js/hospital-finder.js}"></script>
+</body>
+</html>

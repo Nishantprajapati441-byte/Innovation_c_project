@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${currentLang}" th:dir="${isRtl} ? 'rtl' : 'ltr'">
+<head th:replace="~{fragments/head :: head('Cities, Treatments, Tours, Stays & Costs')}"></head>
+<body class="d-flex min-vh-100">
+
+<div th:replace="~{fragments/admin-sidebar :: sidebar('catalog')}"></div>
+
+<main class="flex-grow-1 cj-admin-main p-4 p-lg-5">
+    <h1 class="h3 fw-bold mb-1">Catalog &amp; Home-Country Comparison Costs</h1>
+    <p class="small text-muted mb-4">Manage destination cities, treatment types, city tourism add-ons, recovery stays, and indicative home-country costs.</p>
+
+    <div th:if="${catalogMessage}" class="alert cj-alert-success p-3 mb-4" role="status" th:text="${catalogMessage}">Saved</div>
+    <div th:if="${cityError}" class="alert cj-alert-error p-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2" role="alert">
+        <span th:text="${cityError}">Cannot delete city.</span>
+        <form th:if="${blockedCityId != null}" th:action="@{/admin/cities/{id}/toggle(id=${blockedCityId})}" method="post">
+            <input type="hidden" name="returnTo" value="/admin/catalog">
+            <button type="submit" class="btn btn-outline-navy btn-sm">Deactivate City Instead</button>
+        </form>
+    </div>
+
+    <div class="row g-4">
+        <!-- Cities -->
+        <div class="col-lg-6">
+            <div class="cj-card p-4 h-100">
+                <h2 class="h5 fw-bold mb-3">Cities</h2>
+                <form th:action="@{/admin/catalog/cities}" method="post" class="row g-2 mb-3">
+                    <div class="col-6">
+                        <input name="name" type="text" class="form-control form-control-sm" placeholder="City name" required>
+                    </div>
+                    <div class="col-3">
+                        <input name="country" type="text" class="form-control form-control-sm" value="India" required>
+                    </div>
+                    <div class="col-3">
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Add</button>
+                    </div>
+                </form>
+                <ul class="list-unstyled small d-grid gap-2 mb-0">
+                    <li th:each="c : ${cities}" class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-2 rounded border bg-light">
+                        <a th:href="@{/admin/cities/{id}(id=${c.id})}" class="fw-semibold text-decoration-none" th:text="${c.name + ' (' + c.slug + ')'}">Delhi</a>
+                        <div class="d-flex gap-1">
+                            <a th:href="@{/admin/cities/{id}(id=${c.id})}" class="btn btn-outline-navy btn-sm">Tours &amp; Info</a>
+                            <form th:action="@{/admin/catalog/cities/{id}/toggle(id=${c.id})}" method="post">
+                                <button type="submit" class="btn btn-sm"
+                                        th:classappend="${c.active ? 'btn-success' : 'btn-outline-secondary'}"
+                                        th:text="${c.active ? 'Active' : 'Inactive'}">Active</button>
+                            </form>
+                            <form th:action="@{/admin/cities/{id}/delete(id=${c.id})}" method="post"
+                                  onsubmit="return confirm('Delete this city? Cities with hospitals or tours cannot be deleted.');">
+                                <input type="hidden" name="returnTo" value="/admin/catalog">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                            </form>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Treatments -->
+        <div class="col-lg-6">
+            <div class="cj-card p-4 h-100">
+                <h2 class="h5 fw-bold mb-3">Treatments</h2>
+                <form th:action="@{/admin/catalog/treatments}" method="post" class="row g-2 mb-3">
+                    <div class="col-md-3"><input name="name" type="text" class="form-control form-control-sm" placeholder="English name" required></div>
+                    <div class="col-md-3"><input name="nameFr" type="text" class="form-control form-control-sm" placeholder="French" required></div>
+                    <div class="col-md-3"><input name="nameAr" type="text" class="form-control form-control-sm" placeholder="Arabic" required></div>
+                    <div class="col-md-3">
+                        <select name="category" class="form-select form-select-sm">
+                            <option th:each="cat : ${treatmentCategories}" th:value="${cat}" th:text="${cat.labelEn}">Orthopedic</option>
+                        </select>
+                    </div>
+                    <div class="col-12"><button type="submit" class="btn btn-primary btn-sm">Add Treatment</button></div>
+                </form>
+                <ul class="list-unstyled small d-grid gap-2 mb-0" style="max-height: 280px; overflow-y: auto;">
+                    <li th:each="t : ${treatments}" class="d-flex justify-content-between align-items-center p-2 rounded border bg-light">
+                        <span>
+                            <span class="badge badge-value me-1" th:text="${t.category.labelEn}">Category</span>
+                            <strong th:text="${t.name}">Knee Replacement</strong>
+                            <span class="text-muted"> · <span th:text="${t.nameFr}">FR</span> · <span th:text="${t.nameAr}">AR</span></span>
+                        </span>
+                        <form th:action="@{/admin/catalog/treatments/{id}/delete(id=${t.id})}" method="post">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Home-Country Comparison Costs -->
+        <div class="col-12">
+            <div class="cj-card p-4">
+                <h2 class="h5 fw-bold mb-3">Home-Country Indicative Comparison Costs (USD)</h2>
+                <form th:action="@{/admin/catalog/home-costs}" method="post" class="row g-2 align-items-end mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Treatment</label>
+                        <select name="treatmentId" class="form-select form-select-sm" required>
+                            <option th:each="t : ${treatments}" th:value="${t.id}" th:text="${t.name}">Knee</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Region</label>
+                        <select name="region" class="form-select form-select-sm" required>
+                            <option th:each="r : ${regions}" th:value="${r}" th:text="${r.code}">west</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Indicative Cost (USD)</label>
+                        <input name="costUsd" type="number" min="1" class="form-control form-control-sm" placeholder="42000" required>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Save Cost</button>
+                    </div>
+                </form>
+
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                        <tr><th>Treatment</th><th>Region</th><th>Indicative Cost (USD)</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="hc : ${homeCosts}">
+                            <td class="fw-semibold" th:text="${hc.treatment.name}">Knee</td>
+                            <td th:text="${hc.region.code}">west</td>
+                            <td class="fw-bold text-primary">
+                                <span th:text="'$' + ${hc.costUsd}">$42000</span>
+                                <span th:if="${hc.sampleData}" class="badge bg-warning text-dark ms-1">SAMPLE</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- City Tours -->
+        <div class="col-lg-6">
+            <div class="cj-card p-4 h-100">
+                <h2 class="h5 fw-bold mb-3">City Tours</h2>
+                <form th:action="@{/admin/catalog/tours}" method="post" class="row g-2 mb-3">
+                    <div class="col-md-4">
+                        <select name="cityId" class="form-select form-select-sm" required>
+                            <option th:each="c : ${cities}" th:value="${c.id}" th:text="${c.name}">Delhi</option>
+                        </select>
+                    </div>
+                    <div class="col-md-8"><input name="name" type="text" class="form-control form-control-sm" placeholder="Tour name" required></div>
+                    <div class="col-md-4">
+                        <select name="type" class="form-select form-select-sm">
+                            <option th:each="tp : ${tourTypes}" th:value="${tp}" th:text="${tp}">IN_CITY</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <select name="recoveryLevel" class="form-select form-select-sm">
+                            <option th:each="lv : ${recoveryLevels}" th:value="${lv}" th:text="${lv}">LIGHT</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4"><input name="priceInr" type="number" min="0" class="form-control form-control-sm" placeholder="Price INR" required></div>
+                    <div class="col-12"><button type="submit" class="btn btn-primary btn-sm">Add Tour</button></div>
+                </form>
+                <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
+                    <table class="table table-sm align-middle mb-0">
+                        <tbody>
+                        <tr th:each="tour : ${tours}">
+                            <td class="small">
+                                <strong th:text="${tour.city.name}">Delhi</strong>: <span th:text="${tour.name}">Red Fort</span>
+                                <span class="badge badge-value ms-1" th:text="${tour.recoveryLevel}">LIGHT</span>
+                            </td>
+                            <td class="text-end">
+                                <form th:action="@{/admin/catalog/tours/{id}/delete(id=${tour.id})}" method="post">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stays -->
+        <div class="col-lg-6">
+            <div class="cj-card p-4 h-100">
+                <h2 class="h5 fw-bold mb-3">Nearby Recovery Stays</h2>
+                <form th:action="@{/admin/catalog/stays}" method="post" class="row g-2 mb-3">
+                    <div class="col-md-4">
+                        <select name="cityId" class="form-select form-select-sm" required>
+                            <option th:each="c : ${cities}" th:value="${c.id}" th:text="${c.name}">Delhi</option>
+                        </select>
+                    </div>
+                    <div class="col-md-8"><input name="name" type="text" class="form-control form-control-sm" placeholder="Hotel or Apartment name" required></div>
+                    <div class="col-md-4">
+                        <select name="type" class="form-select form-select-sm">
+                            <option th:each="st : ${stayTypes}" th:value="${st}" th:text="${st}">HOTEL</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4"><input name="pricePerNightInr" type="number" min="1" class="form-control form-control-sm" placeholder="INR / night" required></div>
+                    <div class="col-md-4"><input name="distanceKm" type="number" step="0.1" min="0" class="form-control form-control-sm" value="1.0" required></div>
+                    <div class="col-12"><button type="submit" class="btn btn-primary btn-sm">Add Stay</button></div>
+                </form>
+                <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
+                    <table class="table table-sm align-middle mb-0">
+                        <tbody>
+                        <tr th:each="s : ${stays}">
+                            <td class="small">
+                                <strong th:text="${s.city.name}">Delhi</strong>: <span th:text="${s.name}">Stay</span>
+                                <span class="text-muted" th:text="'(' + ${s.pricePerNightInr} + ' INR)'"></span>
+                            </td>
+                            <td class="text-end">
+                                <form th:action="@{/admin/catalog/stays/{id}/delete(id=${s.id})}" method="post">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

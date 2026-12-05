@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:lang="${currentLang}"
+      th:dir="${isRtl} ? 'rtl' : 'ltr'">
+<head th:replace="~{fragments/head :: head(#{nav.home})}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+    <!-- Hero Section (Navy Background) -->
+    <section class="cj-hero py-5">
+        <div class="container py-lg-4">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-7">
+                    <span class="d-inline-flex align-items-center gap-2 rounded-pill px-3 py-1 small fw-semibold bg-white bg-opacity-10 border border-light border-opacity-25">
+                        <i class="bi bi-star-fill cj-gold-icon" aria-hidden="true"></i>
+                        <span th:text="#{hero.badge}">NABH &amp; JCI Verified Hospital Network</span>
+                    </span>
+
+                    <h1 class="display-5 fw-bold mt-3 text-white" th:text="#{hero.title}">
+                        World-class treatment in India, with every journey detail cared for
+                    </h1>
+
+                    <p class="lead text-white-50 mt-3 cj-prose" th:text="#{hero.subtitle}">
+                        Compare indicative hospital pricing by city, submit one centralized enquiry to CareJourney, and pair your recovery with nearby hotels, accessible airport pickup, and gentle sightseeing.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-3 mt-4">
+                        <a class="btn btn-primary btn-lg px-4 shadow-sm" th:href="@{/quote}" th:text="#{hero.ctaPrimary}">Request quote</a>
+                        <a class="btn btn-outline-light-hero btn-lg px-4" th:href="@{/hospitals}" th:text="#{hero.ctaSecondary}">Explore hospitals by city</a>
+                    </div>
+
+                    <div class="d-flex align-items-start gap-2 mt-4 small text-white-50">
+                        <i class="bi bi-shield-lock-fill cj-gold-icon mt-1" aria-hidden="true"></i>
+                        <div>
+                            <strong class="text-white" th:text="#{home.heroCardTitle}">Centralized Care &amp; Travel Planning:</strong>
+                            <span th:text="#{home.heroCardSub}">One private enquiry managed by CareJourney coordinators—compare cities first, save up to 3 preferred hospitals, and explore recovery stays.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Healthcare Illustration + Quick City Jump Card -->
+                <div class="col-lg-5 d-grid gap-3">
+                    <div class="d-none d-md-block">
+                        <img th:src="@{/images/hero-carejourney.svg}"
+                             alt="CareJourney India medical care and private coordination visual"
+                             class="img-fluid rounded-4 shadow border border-light border-opacity-10 w-100">
+                    </div>
+                    <div class="cj-card p-4 shadow-sm">
+                        <h2 class="h5 fw-bold mb-1" th:text="#{home.quickFinderTitle}">Start with your destination city</h2>
+                        <p class="small text-muted mb-3" th:text="#{home.quickFinderSubtitle}">
+                            Choose an Indian medical hub to compare hospitals, categories, and transparent package prices.
+                        </p>
+                        <form th:action="@{/hospitals}" method="get" class="row g-2 align-items-end">
+                            <div class="col-sm-8">
+                                <label for="home-city-select" class="form-label small fw-semibold mb-1" th:text="#{finder.selectCityLabel}">Select City</label>
+                                <select id="home-city-select" name="city" class="form-select" required>
+                                    <option value="" th:text="#{finder.chooseCityPlaceholder}">-- Choose a city --</option>
+                                    <option th:each="c : ${publishedCities}" th:value="${c.slug}" th:text="${c.name}">Delhi</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-4 d-grid">
+                                <button type="submit" class="btn btn-primary" th:text="#{home.quickFinderButton}">Compare Hospitals</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="cj-gold-divider my-4">
+
+            <!-- Trust Section -->
+            <div class="row g-3 small">
+                <div class="col-md-3 col-6 d-flex align-items-center gap-2">
+                    <i class="bi bi-shield-check fs-5 cj-gold-icon" aria-hidden="true"></i>
+                    <span class="fw-medium" th:text="#{trust.nabhJci}">NABH &amp; JCI Verified</span>
+                </div>
+                <div class="col-md-3 col-6 d-flex align-items-center gap-2">
+                    <i class="bi bi-lock-fill fs-5 cj-gold-icon" aria-hidden="true"></i>
+                    <span class="fw-medium" th:text="#{home.privacyBadge}">Patient Privacy First</span>
+                </div>
+                <div class="col-md-3 col-6 d-flex align-items-center gap-2">
+                    <i class="bi bi-patch-check fs-5 cj-gold-icon" aria-hidden="true"></i>
+                    <span class="fw-medium" th:text="#{trust.noHiddenCharges}">No Hidden Charges</span>
+                </div>
+                <div class="col-md-3 col-6 d-flex align-items-center gap-2">
+                    <i class="bi bi-whatsapp fs-5 cj-gold-icon" aria-hidden="true"></i>
+                    <span class="fw-medium" th:text="#{trust.whatsappSupport}">24/7 WhatsApp Support</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section (Offwhite) -->
+    <section class="py-5">
+        <div class="container">
+            <div class="mb-4">
+                <h2 class="h3 fw-bold" th:text="#{how.title}">How CareJourney India Works</h2>
+                <p class="cj-prose mb-0" th:text="#{how.subtitle}">A transparent four-step medical and recovery journey tailored to your region.</p>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-3">
+                    <div class="cj-card cj-card-hover p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge rounded-pill badge-value">01</span>
+                            <i class="bi bi-geo-alt-fill text-primary fs-5" aria-hidden="true"></i>
+                        </div>
+                        <h3 class="h6 fw-bold" th:text="#{how.step1Title}">Pick City &amp; Compare</h3>
+                        <p class="small mb-0 text-muted" th:text="#{how.step1Body}">Select a city first to compare Premium, Standard, and Value hospitals side by side.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="cj-card cj-card-hover p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge rounded-pill badge-value">02</span>
+                            <i class="bi bi-shield-lock-fill text-primary fs-5" aria-hidden="true"></i>
+                        </div>
+                        <h3 class="h6 fw-bold" th:text="#{how.step2Title}">Submit to CareJourney Securely</h3>
+                        <p class="small mb-0 text-muted" th:text="#{how.step2Body}">Send your treatment preferences, up to 3 preferred hospitals (preference options only), and optional reports exclusively to CareJourney's authorized patient team.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="cj-card cj-card-hover p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge rounded-pill badge-value">03</span>
+                            <i class="bi bi-airplane-fill text-primary fs-5" aria-hidden="true"></i>
+                        </div>
+                        <h3 class="h6 fw-bold" th:text="#{how.step3Title}">Visa, Pickup &amp; Stay</h3>
+                        <p class="small mb-0 text-muted" th:text="#{how.step3Body}">Receive e-Medical Visa guidance, wheelchair-friendly airport pickup, and nearby recovery stays.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="cj-card cj-card-hover p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge rounded-pill badge-value">04</span>
+                            <i class="bi bi-brightness-high-fill text-primary fs-5" aria-hidden="true"></i>
+                        </div>
+                        <h3 class="h6 fw-bold" th:text="#{how.step4Title}">Recover &amp; Explore</h3>
+                        <p class="small mb-0 text-muted" th:text="#{how.step4Body}">Enjoy light city tours or multi-day companion excursions matched to your recovery pace.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Explore Indian Medical Hubs -->
+    <section class="pb-5" th:if="${!#lists.isEmpty(cityHubs)}">
+        <div class="container">
+            <div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-2 mb-3">
+                <div>
+                    <h2 class="h4 fw-bold mb-1" th:text="#{home.discoverCitiesTitle}">Explore Indian Medical Hubs</h2>
+                    <p class="small text-muted mb-0" th:text="#{home.discoverCitiesSub}">Browse published hospitals, nearby recovery stays, and gentle tours across major destination cities.</p>
+                </div>
+                <a class="btn btn-outline-navy btn-sm" th:href="@{/cities}" th:text="#{nav.cities}">Cities</a>
+            </div>
+            <div class="row g-3">
+                <div class="col-6 col-md-4 col-lg-2" th:each="hub : ${cityHubs}">
+                    <a th:href="@{/hospitals(city=${hub.slug})}"
+                       class="cj-card cj-card-hover p-3 h-100 d-flex flex-column justify-content-between text-decoration-none text-reset">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <i class="bi bi-hospital text-primary" aria-hidden="true"></i>
+                            <i class="bi bi-arrow-right-short text-muted" aria-hidden="true"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold" th:text="${hub.name}">Delhi</div>
+                            <div class="small text-muted">
+                                <span th:text="${hub.publishedCount}">2</span>
+                                <span th:text="#{home.hospitalsUnit}">published hospitals</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Top Treatments & Savings Teaser (Alternating Ice Section) -->
+    <section class="cj-section-ice py-5">
+        <div class="container">
+            <div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3 mb-4">
+                <div>
+                    <h2 class="h3 fw-bold mb-1" th:text="#{home.topTreatmentsTitle}">Popular Treatments in India</h2>
+                    <p class="small mb-0" th:text="#{preview.priceNote}">Approximate price in your currency. Final bill is in INR.</p>
+                </div>
+                <a class="btn btn-outline-navy btn-sm" th:href="@{/treatments}" th:text="#{home.viewAllTreatments}">View all treatments</a>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-3" th:each="t : ${topTreatments}">
+                    <div class="cj-card cj-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="mb-3">
+                                <img th:src="@{${t.imagePath}}"
+                                     th:alt="${t.name}"
+                                     class="cj-treatment-thumb border">
+                            </div>
+                            <h3 class="h5 fw-bold" th:text="${t.name}">Knee Replacement</h3>
+                            <p class="small mb-1 text-muted" th:text="#{home.startingFrom}">Starting from</p>
+                            <div class="fs-4 fw-bold text-primary" th:text="${t.formattedConverted}">USD 3,511</div>
+                            <div class="small text-muted" th:text="${t.formattedInr}">INR 295,000</div>
+                        </div>
+                        <a class="btn btn-primary btn-sm mt-3" th:href="@{/hospitals(treatment=${t.slug})}" th:text="#{home.compareInCities}">Compare hospitals</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sample Savings Highlight -->
+            <div th:if="${sampleComparison != null}" class="cj-card p-4 mt-4">
+                <div class="row align-items-center g-3">
+                    <div class="col-lg-5">
+                        <span class="badge rounded-pill badge-premium mb-2" th:text="#{comparison.badge}">Cost Comparison</span>
+                        <h3 class="h5 fw-bold mb-1" th:text="${sampleComparison.treatmentName}">Knee Replacement</h3>
+                        <p class="small mb-0">
+                            <span th:text="#{comparison.comparingWith}">Comparing</span>
+                            <strong th:text="${sampleComparison.regionLabel}">USA / UK</strong>
+                            <span th:text="#{comparison.vsIndia}">vs. cheapest published India package</span>
+                        </p>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="d-flex justify-content-between small fw-semibold mb-1">
+                            <span th:text="${sampleComparison.regionLabel}">Home</span>
+                            <span th:text="${sampleComparison.homeCostFormatted}">USD 42,000</span>
+                        </div>
+                        <div class="progress mb-2" style="height: 12px;">
+                            <div class="progress-bar bg-secondary" style="width: 100%;" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                        <div class="d-flex justify-content-between small fw-semibold mb-1">
+                            <span th:text="#{comparison.indiaBest}">India Lowest</span>
+                            <span th:text="${sampleComparison.indiaCheapestFormatted}">USD 3,511</span>
+                        </div>
+                        <div class="progress" style="height: 12px;">
+                            <div class="progress-bar bg-primary"
+                                 th:style="'width:' + ${100 - sampleComparison.savingsPercent} + '%'"
+                                 role="progressbar"
+                                 th:attr="aria-valuenow=${100 - sampleComparison.savingsPercent}"
+                                 aria-valuemin="0"
+                                 aria-valuemax="100"></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-2 text-lg-end">
+                        <div class="fs-4 fw-bold text-primary" th:text="#{comparison.youSave(${sampleComparison.savingsPercent})}">You save 92%</div>
+                    </div>
+                </div>
+                <p class="small text-muted mt-3 mb-0" th:text="#{comparison.note}">
+                    Indicative averages. Any personalized fee estimate in INR is coordinated after authorized CareJourney review and explicit patient consent.
+                </p>
+            </div>
+
+            <!-- Clear Pricing & Sample Data Explanation -->
+            <div class="alert alert-light border mt-4 mb-0 small d-flex align-items-start gap-2" role="note">
+                <i class="bi bi-info-circle-fill text-primary mt-1" aria-hidden="true"></i>
+                <div>
+                    <strong th:text="#{home.priceDisclaimerTitle}">Indicative Pricing &amp; Sample Data Notice:</strong>
+                    <span th:text="#{home.priceDisclaimerBody}">Prices shown in your currency use cached exchange rates for planning estimates only.</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust, Patient Privacy & Centralized Governance Section -->
+    <section class="py-5">
+        <div class="container">
+            <div class="cj-card p-4 p-md-5">
+                <div class="row g-4 align-items-center">
+                    <div class="col-lg-8">
+                        <span class="badge rounded-pill badge-value mb-2">
+                            <i class="bi bi-shield-lock-fill me-1" aria-hidden="true"></i>
+                            <span th:text="#{home.privacyBadge}">Patient Privacy First</span>
+                        </span>
+                        <h2 class="h4 fw-bold mb-2" th:text="#{home.privacyTitle}">Your medical details stay inside CareJourney</h2>
+                        <p class="small cj-prose text-muted mb-3" th:text="#{home.privacyBody}">
+                            All enquiries and uploaded reports are submitted exclusively to CareJourney's secure backend. Hospitals listed on this site are preference and comparison options only.
+                        </p>
+                        <ul class="list-unstyled small d-grid gap-2 mb-0">
+                            <li class="d-flex align-items-start gap-2">
+                                <i class="bi bi-check-circle-fill text-success mt-1" aria-hidden="true"></i>
+                                <span th:text="#{home.privacyPoint1}">No automatic hospital forwarding via email, WhatsApp, or third-party webhooks.</span>
+                            </li>
+                            <li class="d-flex align-items-start gap-2">
+                                <i class="bi bi-check-circle-fill text-success mt-1" aria-hidden="true"></i>
+                                <span th:text="#{home.privacyPoint2}">Uploaded medical files are stored outside web directories and restricted to authorized administrators.</span>
+                            </li>
+                            <li class="d-flex align-items-start gap-2">
+                                <i class="bi bi-check-circle-fill text-success mt-1" aria-hidden="true"></i>
+                                <span th:text="#{home.privacyPoint3}">Any future hospital coordination requires explicit patient consent and an audited admin action.</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-lg-4 d-grid gap-2">
+                        <a class="btn btn-primary" th:href="@{/quote}" th:text="#{hero.ctaPrimary}">Request quote</a>
+                        <a class="btn btn-outline-navy" th:href="@{/privacy}" th:text="#{home.privacyReadMore}">Read Privacy Policy</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/cookie-notice :: cookieNotice}"></div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

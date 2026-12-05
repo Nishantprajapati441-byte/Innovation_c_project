@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-label="Mumbai Gateway and Coast">
+  <rect width="320" height="180" fill="#E0F2FE"/>
+  <rect y="132" width="320" height="48" fill="#2563EB" opacity="0.35"/>
+  <rect x="92" y="54" width="136" height="78" fill="#C5A46D" stroke="#172554" stroke-width="2.5"/>
+  <path d="M134 132 V86 C134 68 186 68 186 86 V132 Z" fill="#172554"/>
+  <path d="M40 154 Q100 144 160 154 T280 154" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+</svg>
