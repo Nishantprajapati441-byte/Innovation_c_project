@@ -11,12 +11,14 @@
     <section class="cj-hero py-5">
         <div class="container">
             <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-                <span class="badge rounded-pill px-3 py-2"
+                <span th:if="${hospital.metricsVerified}"
+                      class="badge rounded-pill px-3 py-2"
                       th:classappend="${hospital.category.name() == 'PREMIUM' ? 'badge-premium' : (hospital.category.name() == 'STANDARD' ? 'badge-standard' : 'badge-value')}"
                       th:text="${hospital.category.label}">Premium</span>
                 <span th:if="${hospital.jciAccredited}" class="badge bg-light text-dark">JCI</span>
                 <span th:if="${hospital.nabhAccredited}" class="badge bg-light text-dark">NABH</span>
-                <span th:if="${hospital.sampleData}" class="badge bg-warning text-dark" th:text="#{finder.sampleTag}">Sample Data</span>
+                <span th:if="${hospital.demoData}" class="badge bg-warning text-dark" th:text="#{finder.demoTag}">Demo Data</span>
+                <span th:if="${hospital.sampleData and !hospital.demoData}" class="badge bg-warning text-dark" th:text="#{finder.sampleTag}">Sample Data</span>
             </div>
 
             <div class="row align-items-end g-3">
@@ -24,14 +26,17 @@
                     <h1 class="h2 fw-bold text-white mb-2" th:text="${hospital.name}">Hospital Name</h1>
                     <p class="text-white-50 mb-2">
                         <i class="bi bi-geo-alt cj-gold-icon" aria-hidden="true"></i>
+                        <span class="fw-semibold text-white"
+                              th:text="${hospital.locality != null ? hospital.locality + ', ' + hospital.city.name : hospital.city.name}">City</span>
+                        <span>·</span>
                         <span th:text="${hospital.address}">Address</span>
                         <span th:if="${hospital.mapUrl != null}">
                             · <a class="link-light" th:href="${hospital.mapUrl}" target="_blank" rel="noopener noreferrer" th:text="#{detail.viewMap}">View Map</a>
                         </span>
                     </p>
                     <div class="d-flex flex-wrap gap-3 small text-white">
-                        <span><i class="bi bi-star-fill cj-gold-icon" aria-hidden="true"></i> <strong th:text="${hospital.rating}">4.8</strong></span>
-                        <span><i class="bi bi-hospital cj-gold-icon" aria-hidden="true"></i> <span th:text="${hospital.beds}">500</span> <span th:text="#{finder.beds}">beds</span></span>
+                        <span th:if="${hospital.metricsVerified and hospital.rating != null}"><i class="bi bi-star-fill cj-gold-icon" aria-hidden="true"></i> <strong th:text="${hospital.rating}">4.8</strong></span>
+                        <span th:if="${hospital.metricsVerified and hospital.beds != null}"><i class="bi bi-hospital cj-gold-icon" aria-hidden="true"></i> <span th:text="${hospital.beds}">500</span> <span th:text="#{finder.beds}">beds</span></span>
                         <span th:if="${hospital.establishedYear != null}"><span th:text="#{detail.est}">Est.</span> <span th:text="${hospital.establishedYear}">1996</span></span>
                         <span th:if="${hospital.airportDistanceKm != null}"><i class="bi bi-airplane cj-gold-icon" aria-hidden="true"></i> <span th:text="${hospital.airportDistanceKm}">20</span> km</span>
                     </div>

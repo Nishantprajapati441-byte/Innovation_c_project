@@ -65,17 +65,22 @@
                 <tr th:each="h : ${hospitals}">
                     <td>
                         <div class="fw-semibold" th:text="${h.name}">Hospital</div>
-                        <span th:if="${h.sampleData}" class="badge bg-warning text-dark mt-1">
+                        <span th:if="${h.demoData}" class="badge bg-info text-dark mt-1">
+                            DEMO DATA — Competition Sample
+                        </span>
+                        <span th:if="${h.sampleData and !h.demoData}" class="badge bg-warning text-dark mt-1">
                             SAMPLE DATA — replace with verified hospital
                         </span>
                     </td>
                     <td class="small" th:text="${h.city.name}">Delhi</td>
                     <td>
-                        <span class="badge rounded-pill"
+                        <span th:if="${h.metricsVerified}"
+                              class="badge rounded-pill"
                               th:classappend="${h.category.name() == 'PREMIUM' ? 'badge-premium' : (h.category.name() == 'STANDARD' ? 'badge-standard' : 'badge-value')}"
                               th:text="${h.category.label}">Premium</span>
+                        <span th:unless="${h.metricsVerified}" class="badge bg-light text-dark border">Unverified</span>
                     </td>
-                    <td class="small" th:text="${h.rating + ' ★ · ' + h.beds + ' beds'}">4.8 · 500 beds</td>
+                    <td class="small" th:text="${h.metricsVerified ? (h.rating + ' ★ · ' + h.beds + ' beds') : '—'}">4.8 · 500 beds</td>
                     <td>
                         <form th:action="@{/admin/hospitals/{id}/toggle-status(id=${h.id})}" method="post" class="d-inline">
                             <button type="submit"

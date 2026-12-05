@@ -22,6 +22,7 @@
                data-msg-view-details=#{finder.viewDetails},
                data-msg-beds=#{finder.beds},
                data-msg-sample=#{finder.sampleTag},
+               data-msg-demo=#{finder.demoTag},
                data-msg-you-save=#{comparison.youSave('')},
                data-msg-home-cost=#{comparison.homeCost},
                data-msg-india-cost=#{comparison.indiaBest},
@@ -45,7 +46,7 @@
     <section class="py-4 border-bottom bg-white">
         <div class="container">
             <div class="row g-3 align-items-end">
-                <div class="col-md-5 position-relative">
+                <div class="col-md-4 position-relative">
                     <label for="finder-city-search" class="form-label fw-semibold" th:text="#{finder.citySearchLabel}">Search Any Indian City</label>
                     <div class="input-group">
                         <input id="finder-city-search"
@@ -60,7 +61,7 @@
                          style="z-index: 1050; top: 100%;"
                          aria-label="City autocomplete suggestions"></div>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <label for="finder-city" class="form-label fw-semibold" th:text="#{finder.selectCityLabel}">1. Select City</label>
                     <select id="finder-city" class="form-select">
                         <option value="" th:text="#{finder.chooseCityPlaceholder}">-- Choose a city --</option>
@@ -69,6 +70,14 @@
                                 th:text="${c.name}"
                                 th:selected="${c.slug == selectedCity}">Delhi</option>
                     </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="finder-hospital-search" class="form-label fw-semibold" th:text="#{finder.hospitalSearchLabel}">Hospital Name</label>
+                    <input id="finder-hospital-search"
+                           type="search"
+                           class="form-control"
+                           th:placeholder="#{finder.hospitalSearchPlaceholder}"
+                           autocomplete="off">
                 </div>
                 <div class="col-md-2">
                     <label for="finder-treatment" class="form-label fw-semibold" th:text="#{finder.filterTreatment}">2. Treatment</label>

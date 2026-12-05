@@ -6,6 +6,7 @@
   var citySearchInput = document.getElementById('finder-city-search');
   var citySearchBtn = document.getElementById('finder-city-search-btn');
   var citySuggestionsEl = document.getElementById('finder-city-suggestions');
+  var hospitalSearchInput = document.getElementById('finder-hospital-search');
   var citySelect = document.getElementById('finder-city');
   var treatmentSelect = document.getElementById('finder-treatment');
   var categorySelect = document.getElementById('finder-category');
@@ -54,6 +55,7 @@
   var latestExternal = [];
   var selectedCityContext = null;
   var acTimer = null;
+  var hospSearchTimer = null;
 
   function el(tag, className, text) {
     var node = document.createElement(tag);
@@ -118,7 +120,11 @@
 
       var popup = el('div');
       popup.appendChild(el('strong', 'd-block mb-1', h.name));
-      popup.appendChild(el('span', 'badge rounded-pill badge-standard mb-1', 'CareJourney Verified'));
+      popup.appendChild(el('span', h.dataSource === 'DEMO' ? 'badge bg-warning text-dark mb-1' : 'badge rounded-pill badge-standard mb-1',
+        h.dataSource === 'DEMO' ? (root.dataset.msgDemo || 'Demo Data') : 'CareJourney Verified'));
+      if (h.locality || h.cityName) {
+        popup.appendChild(el('div', 'small fw-semibold', [h.locality, h.cityName].filter(Boolean).join(', ')));
+      }
       if (h.address) popup.appendChild(el('div', 'small text-muted mb-1', h.address));
       var link = el('a', 'small fw-semibold text-decoration-none d-inline-block', root.dataset.msgViewDetails || 'Details');
       link.href = '/hospitals/' + encodeURIComponent(h.slug);
@@ -192,6 +198,7 @@
     if (cityCtx && cityCtx.longitude !== undefined) discoverParams.set('lon', cityCtx.longitude);
     if (treatmentSelect && treatmentSelect.value) discoverParams.set('treatment', treatmentSelect.value);
     if (categorySelect && categorySelect.value) discoverParams.set('category', categorySelect.value);
+    if (hospitalSearchInput && hospitalSearchInput.value.trim()) discoverParams.set('q', hospitalSearchInput.value.trim());
     if (root.dataset.currency) discoverParams.set('currency', root.dataset.currency);
 
     fetch('/api/hospitals/discover?' + discoverParams.toString(), { headers: { Accept: 'application/json' } })
@@ -237,6 +244,7 @@
     params.set('city', citySlug);
     if (treatmentSelect && treatmentSelect.value) params.set('treatment', treatmentSelect.value);
     if (categorySelect && categorySelect.value) params.set('category', categorySelect.value);
+    if (hospitalSearchInput && hospitalSearchInput.value.trim()) params.set('q', hospitalSearchInput.value.trim());
     if (root.dataset.currency) params.set('currency', root.dataset.currency);
 
     fetch('/api/hospitals?' + params.toString(), { headers: { Accept: 'application/json' } })
@@ -296,7 +304,11 @@
         tr.appendChild(nameTd);
 
         var catTd = el('td');
-        catTd.appendChild(el('span', categoryBadgeClass(h.categoryCode), h.category));
+        if (h.metricsVerified && h.category) {
+          catTd.appendChild(el('span', categoryBadgeClass(h.categoryCode), h.category));
+        } else {
+          catTd.appendChild(el('span', 'badge bg-light text-dark border', h.dataSource === 'DEMO' ? (root.dataset.msgDemo || 'Demo Data') : 'Unverified'));
+        }
         tr.appendChild(catTd);
         tr.appendChild(el('td', 'small', h.accreditations.length ? h.accreditations.join(', ') : '—'));
 
@@ -326,20 +338,30 @@
         if (ev.target.tagName !== 'A') highlightSyncedItem(key, false);
       });
 
-      var img = document.createElement('img');
-      img.src = h.coverPhoto || '/images/hospitals/hospital-1.svg';
-      img.alt = h.name;
-      img.className = 'w-100';
-      img.style.height = '180px';
-      img.style.objectFit = 'cover';
-      card.appendChild(img);
+      if (h.coverPhoto) {
+        var img = document.createElement('img');
+        img.src = h.coverPhoto;
+        img.alt = h.name;
+        img.className = 'w-100';
+        img.style.height = '180px';
+        img.style.objectFit = 'cover';
+        card.appendChild(img);
+      }
 
       var body = el('div', 'p-4 d-flex flex-column flex-grow-1 justify-content-between');
       var top = el('div');
 
       var badgesRow = el('div', 'd-flex flex-wrap align-items-center justify-content-between gap-2 mb-2');
-      badgesRow.appendChild(el('span', categoryBadgeClass(h.categoryCode), h.category));
-      if (h.sampleData) badgesRow.appendChild(el('span', 'badge bg-light text-dark border', root.dataset.msgSample || 'Sample Data'));
+      if (h.metricsVerified && h.category) {
+        badgesRow.appendChild(el('span', categoryBadgeClass(h.categoryCode), h.category));
+      } else {
+        badgesRow.appendChild(el('span', 'badge bg-light text-dark border', root.dataset.msgViewDetails ? 'CareJourney Record' : 'Record'));
+      }
+      if (h.dataSource === 'DEMO') {
+        badgesRow.appendChild(el('span', 'badge bg-warning text-dark', root.dataset.msgDemo || 'Demo Data'));
+      } else if (h.sampleData) {
+        badgesRow.appendChild(el('span', 'badge bg-light text-dark border', root.dataset.msgSample || 'Sample Data'));
+      }
       top.appendChild(badgesRow);
 
       var title = el('h3', 'h5 fw-bold mb-1');
@@ -348,13 +370,27 @@
       title.appendChild(titleLink);
       top.appendChild(title);
 
-      var meta = el('div', 'small mb-3 d-flex align-items-center gap-3');
-      var ratingSpan = el('span', 'fw-semibold');
-      ratingSpan.appendChild(el('i', 'bi bi-star-fill cj-gold-icon me-1'));
-      ratingSpan.appendChild(document.createTextNode(String(h.rating)));
-      meta.appendChild(ratingSpan);
-      meta.appendChild(el('span', 'text-muted', h.beds + ' ' + (root.dataset.msgBeds || 'beds')));
-      top.appendChild(meta);
+      if (h.locality || h.cityName) {
+        var locLine = el('div', 'small fw-semibold text-primary mb-1', [h.locality, h.cityName].filter(Boolean).join(', '));
+        top.appendChild(locLine);
+      }
+      if (h.address) {
+        top.appendChild(el('div', 'small text-muted mb-2', h.address));
+      }
+
+      if (h.metricsVerified && (h.rating !== null || h.beds !== null)) {
+        var meta = el('div', 'small mb-3 d-flex align-items-center gap-3');
+        if (h.rating !== null && h.rating !== undefined) {
+          var ratingSpan = el('span', 'fw-semibold');
+          ratingSpan.appendChild(el('i', 'bi bi-star-fill cj-gold-icon me-1'));
+          ratingSpan.appendChild(document.createTextNode(String(h.rating)));
+          meta.appendChild(ratingSpan);
+        }
+        if (h.beds !== null && h.beds !== undefined) {
+          meta.appendChild(el('span', 'text-muted', h.beds + ' ' + (root.dataset.msgBeds || 'beds')));
+        }
+        top.appendChild(meta);
+      }
 
       var tagsWrap = el('div', 'd-flex flex-wrap gap-1 mb-3');
       (h.facilities || []).forEach(function (f) {
@@ -620,6 +656,16 @@
       runCityDiscovery(citySelect.value || (selectedCityContext && selectedCityContext.name), selectedCityContext);
     }
   });
+  if (hospitalSearchInput) {
+    hospitalSearchInput.addEventListener('input', function () {
+      clearTimeout(hospSearchTimer);
+      hospSearchTimer = setTimeout(function () {
+        if (citySelect.value || selectedCityContext) {
+          runCityDiscovery(citySelect.value || (selectedCityContext && selectedCityContext.name), selectedCityContext);
+        }
+      }, 250);
+    });
+  }
 
   document.addEventListener('click', function (ev) {
     if (citySuggestionsEl && citySearchInput && !citySuggestionsEl.contains(ev.target) && ev.target !== citySearchInput) {

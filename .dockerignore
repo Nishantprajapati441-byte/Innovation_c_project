@@ -1,0 +1,13 @@
+.git
+.gitignore
+.next
+target
+uploads
+application-local.properties
+.env
+.env.*
+.vscode
+.idea
+*.iml
+*.log
+.DS_Store

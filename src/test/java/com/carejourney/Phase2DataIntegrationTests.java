@@ -43,7 +43,8 @@ class Phase2DataIntegrationTests {
         assertThat(cityRepository.count()).isEqualTo(6);
         assertThat(treatmentRepository.count()).isEqualTo(32);
         assertThat(facilityRepository.count()).isEqualTo(7);
-        assertThat(hospitalRepository.count()).isEqualTo(6);
+        assertThat(hospitalRepository.count()).isEqualTo(31); // 6 initial sample + 25 Phase 15 demo hospitals
+        assertThat(hospitalRepository.countByDataSource(Hospital.SOURCE_DEMO)).isEqualTo(25);
         assertThat(hospitalTreatmentRepository.count()).isGreaterThan(24);
         assertThat(stayRepository.count()).isEqualTo(6);
         assertThat(cityTourRepository.count()).isEqualTo(18);
@@ -51,10 +52,12 @@ class Phase2DataIntegrationTests {
         assertThat(exchangeRateRepository.count()).isEqualTo(9);
         assertThat(siteSettingRepository.existsById(1L)).isTrue();
 
+        long beforeHospitals = hospitalRepository.count();
         long beforeHospitalTreatments = hospitalTreatmentRepository.count();
         long beforeHomeCosts = homeCostRepository.count();
         dataInitializer.run();
         assertThat(treatmentRepository.count()).isEqualTo(32);
+        assertThat(hospitalRepository.count()).isEqualTo(beforeHospitals);
         assertThat(hospitalTreatmentRepository.count()).isEqualTo(beforeHospitalTreatments);
         assertThat(homeCostRepository.count()).isEqualTo(beforeHomeCosts);
     }

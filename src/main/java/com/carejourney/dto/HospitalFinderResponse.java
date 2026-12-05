@@ -65,6 +65,10 @@ public record HospitalFinderResponse(
             Integer sortPriceInr,
             String address,
             BigDecimal latitude,
-            BigDecimal longitude
+            BigDecimal longitude,
+            String cityName,
+            String locality,
+            String dataSource,
+            boolean metricsVerified
     ) {}
 }

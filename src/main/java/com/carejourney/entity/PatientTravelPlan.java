@@ -1,6 +1,8 @@
 package com.carejourney.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDate;
 
@@ -86,12 +88,12 @@ public class PatientTravelPlan {
     @Column(name = "estimated_daily_max_inr")
     private Long estimatedDailyMaxInr;
 
-    @Lob
-    @Column(name = "budget_breakdown_json", columnDefinition = "LONGTEXT")
+    @JdbcTypeCode(SqlTypes.LONGVARCHAR)
+    @Column(name = "budget_breakdown_json")
     private String budgetBreakdownJson;
 
-    @Lob
-    @Column(name = "itinerary_json", columnDefinition = "LONGTEXT")
+    @JdbcTypeCode(SqlTypes.LONGVARCHAR)
+    @Column(name = "itinerary_json")
     private String itineraryJson;
 
     public Long getId() { return id; }

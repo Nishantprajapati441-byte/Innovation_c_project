@@ -233,6 +233,17 @@ public class HospitalService {
             Region region,
             String currency,
             String lang) {
+        return findHospitalsForCity(citySlug, treatmentSlug, categoryFilter, null, region, currency, lang);
+    }
+
+    public Optional<HospitalFinderResponse> findHospitalsForCity(
+            String citySlug,
+            String treatmentSlug,
+            String categoryFilter,
+            String hospitalQuery,
+            Region region,
+            String currency,
+            String lang) {
 
         Optional<City> cityOpt = cityRepository.findBySlug(citySlug);
         if (cityOpt.isEmpty() || !cityOpt.get().isActive()) {
@@ -260,11 +271,26 @@ public class HospitalService {
                 city.getId(), HospitalStatus.PUBLISHED);
         Map<Long, List<HospitalPrice>> pricesByHospital = fetchPricesByHospital();
 
+        String normalizedHospitalQuery = (hospitalQuery != null && !hospitalQuery.isBlank())
+                ? hospitalQuery.trim().toLowerCase(java.util.Locale.ROOT)
+                : null;
+
         List<HospitalItemDto> items = new ArrayList<>();
         for (Hospital h : hospitals) {
+            if (normalizedHospitalQuery != null) {
+                String nLower = h.getName() != null ? h.getName().toLowerCase(java.util.Locale.ROOT) : "";
+                String locLower = h.getLocality() != null ? h.getLocality().toLowerCase(java.util.Locale.ROOT) : "";
+                String addrLower = h.getAddress() != null ? h.getAddress().toLowerCase(java.util.Locale.ROOT) : "";
+                if (!nLower.contains(normalizedHospitalQuery)
+                        && !locLower.contains(normalizedHospitalQuery)
+                        && !addrLower.contains(normalizedHospitalQuery)) {
+                    continue;
+                }
+            }
+            boolean verifiedMetrics = h.isMetricsVerified();
             HospitalCategory computedCategory = h.getCategory();
             if (categoryFilter != null && !categoryFilter.isBlank()
-                    && !computedCategory.name().equalsIgnoreCase(categoryFilter.trim())) {
+                    && (!verifiedMetrics || !computedCategory.name().equalsIgnoreCase(categoryFilter.trim()))) {
                 continue;
             }
 
@@ -336,18 +362,18 @@ public class HospitalService {
                     .map(HospitalPhoto::getPath)
                     .findFirst()
                     .orElseGet(() -> h.getPhotos().isEmpty()
-                            ? "/images/hospitals/hospital-1.svg"
+                            ? null
                             : h.getPhotos().get(0).getPath());
 
             items.add(new HospitalItemDto(
                     h.getId(),
                     h.getSlug(),
                     h.getName(),
-                    computedCategory.getLabel(),
-                    computedCategory.name(),
-                    h.getAccreditations(),
-                    h.getRating(),
-                    h.getBeds(),
+                    verifiedMetrics ? computedCategory.getLabel() : null,
+                    verifiedMetrics ? computedCategory.name() : null,
+                    verifiedMetrics ? h.getAccreditations() : List.of(),
+                    verifiedMetrics ? h.getRating() : null,
+                    verifiedMetrics ? h.getBeds() : null,
                     coverPhoto,
                     h.isSampleData(),
                     facilityTags,
@@ -355,7 +381,11 @@ public class HospitalService {
                     sortPrice,
                     h.getAddress(),
                     h.getLatitude(),
-                    h.getLongitude()
+                    h.getLongitude(),
+                    city.getName(),
+                    h.getLocality(),
+                    h.getDataSource(),
+                    verifiedMetrics
             ));
         }
 

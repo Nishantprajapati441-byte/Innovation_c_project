@@ -44,4 +44,10 @@ public interface HospitalRepository extends JpaRepository<Hospital, Long> {
     long countByCityIdAndStatus(Long cityId, HospitalStatus status);
 
     long countByCityId(Long cityId);
+
+    long countByDataSource(String dataSource);
+
+    long countByCityIdAndDataSource(Long cityId, String dataSource);
+
+    Optional<Hospital> findByCityIdAndNameIgnoreCase(Long cityId, String name);
 }

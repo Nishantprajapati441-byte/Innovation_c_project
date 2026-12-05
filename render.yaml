@@ -1,0 +1,37 @@
+# Render Infrastructure-as-Code Blueprint for CareJourney India
+# Connect https://github.com/Nishantprajapati441-byte/Innovation_c_project on Render Blueprints
+
+databases:
+  - name: carejourney-db
+    databaseName: carejourney
+    plan: free
+
+services:
+  - type: web
+    name: carejourney-india
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: carejourney-db
+          property: connectionString
+      - key: DB_POOL_SIZE
+        value: "5"
+      - key: DB_POOL_MIN_IDLE
+        value: "1"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: FORWARD_HEADERS_STRATEGY
+        value: "framework"
+      - key: CAREJOURNEY_UPLOAD_DIR
+        value: "/app/uploads"
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: GEOAPIFY_API_KEY
+        sync: false

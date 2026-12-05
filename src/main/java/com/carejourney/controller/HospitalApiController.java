@@ -52,6 +52,7 @@ public class HospitalApiController {
             @RequestParam(required = false) String city,
             @RequestParam(required = false) String treatment,
             @RequestParam(required = false) String category,
+            @RequestParam(required = false) String q,
             @RequestParam(required = false) String currency,
             HttpServletRequest request) {
 
@@ -66,7 +67,7 @@ public class HospitalApiController {
                 : regionService.resolveCurrency(request, region);
         String lang = LocaleContextHolder.getLocale().getLanguage();
 
-        return hospitalService.findHospitalsForCity(city.trim(), treatment, category, region, activeCurrency, lang)
+        return hospitalService.findHospitalsForCity(city.trim(), treatment, category, q, region, activeCurrency, lang)
                 .<ResponseEntity<?>>map(body -> ResponseEntity.ok()
                         .cacheControl(CacheControl.noStore())
                         .body(body))
@@ -169,6 +170,7 @@ public class HospitalApiController {
             @RequestParam(required = false) BigDecimal lon,
             @RequestParam(required = false) String treatment,
             @RequestParam(required = false) String category,
+            @RequestParam(required = false) String q,
             @RequestParam(required = false) String currency,
             @RequestParam(required = false) Integer radiusKm,
             HttpServletRequest request) {
@@ -218,7 +220,7 @@ public class HospitalApiController {
         List<HospitalFinderResponse.HospitalItemDto> verifiedHospitals = List.of();
         if (citySlug != null && !citySlug.isBlank()) {
             verifiedHospitals = hospitalService
-                    .findHospitalsForCity(citySlug, treatment, category, region, activeCurrency, lang)
+                    .findHospitalsForCity(citySlug, treatment, category, q, region, activeCurrency, lang)
                     .map(HospitalFinderResponse::hospitals)
                     .orElse(List.of());
         }

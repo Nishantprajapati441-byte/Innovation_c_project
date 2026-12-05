@@ -41,6 +41,10 @@ import java.util.Set;
 )
 public class Hospital {
 
+    public static final String SOURCE_CAREJOURNEY = "CAREJOURNEY";
+    public static final String SOURCE_SAMPLE = "SAMPLE";
+    public static final String SOURCE_DEMO = "DEMO";
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -110,6 +114,15 @@ public class Hospital {
 
     @Column(name = "sample_data", nullable = false)
     private boolean sampleData = false;
+
+    @Column(name = "locality", length = 160)
+    private String locality;
+
+    @Column(name = "data_source", length = 30)
+    private String dataSource = SOURCE_CAREJOURNEY;
+
+    @Column(name = "metrics_verified")
+    private Boolean metricsVerified = Boolean.TRUE;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -352,6 +365,34 @@ public class Hospital {
 
     public void setSampleData(boolean sampleData) {
         this.sampleData = sampleData;
+    }
+
+    public String getLocality() {
+        return locality;
+    }
+
+    public void setLocality(String locality) {
+        this.locality = locality;
+    }
+
+    public String getDataSource() {
+        return dataSource != null && !dataSource.isBlank() ? dataSource : SOURCE_CAREJOURNEY;
+    }
+
+    public void setDataSource(String dataSource) {
+        this.dataSource = (dataSource != null && !dataSource.isBlank()) ? dataSource : SOURCE_CAREJOURNEY;
+    }
+
+    public boolean isMetricsVerified() {
+        return !Boolean.FALSE.equals(metricsVerified);
+    }
+
+    public void setMetricsVerified(Boolean metricsVerified) {
+        this.metricsVerified = metricsVerified != null ? metricsVerified : Boolean.TRUE;
+    }
+
+    public boolean isDemoData() {
+        return SOURCE_DEMO.equalsIgnoreCase(getDataSource());
     }
 
     public LocalDateTime getCreatedAt() {

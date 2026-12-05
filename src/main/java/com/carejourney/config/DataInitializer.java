@@ -43,6 +43,7 @@ public class DataInitializer implements CommandLineRunner {
     private final ExploreDestinationRepository exploreDestinationRepository;
     private final CountryRegionMapper countryRegionMapper;
     private final PasswordEncoder passwordEncoder;
+    private final DemoHospitalSeeder demoHospitalSeeder;
 
     @Value("${carejourney.admin.email:}")
     private String adminEmail;
@@ -65,7 +66,8 @@ public class DataInitializer implements CommandLineRunner {
             SupportedCountryRepository supportedCountryRepository,
             ExploreDestinationRepository exploreDestinationRepository,
             CountryRegionMapper countryRegionMapper,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            DemoHospitalSeeder demoHospitalSeeder) {
         this.cityRepository = cityRepository;
         this.treatmentRepository = treatmentRepository;
         this.facilityRepository = facilityRepository;
@@ -81,6 +83,7 @@ public class DataInitializer implements CommandLineRunner {
         this.exploreDestinationRepository = exploreDestinationRepository;
         this.countryRegionMapper = countryRegionMapper;
         this.passwordEncoder = passwordEncoder;
+        this.demoHospitalSeeder = demoHospitalSeeder;
     }
 
     @Override
@@ -100,6 +103,9 @@ public class DataInitializer implements CommandLineRunner {
 
         // Idempotent seeder for verified Explore India destinations
         seedExploreDestinations();
+
+        // Idempotent seeder for 25 Phase 15 competition demo hospitals across 5 cities
+        demoHospitalSeeder.seedDemoHospitals();
     }
 
     private void seedInitialCitiesHospitalsAndTours() {
@@ -571,6 +577,8 @@ public class DataInitializer implements CommandLineRunner {
         h.setDeskWhatsapp(deskWhatsapp);
         h.setAirportDistanceKm(airportKm);
         h.setSampleData(true);
+        h.setDataSource(Hospital.SOURCE_SAMPLE);
+        h.setMetricsVerified(Boolean.TRUE);
         h.getFacilities().addAll(facilities);
 
         for (String lang : languages) {
